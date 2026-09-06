@@ -21,6 +21,7 @@ import { ResetPasswordUseCase } from "./application/use-cases/reset-password.use
 import { UpdateProfileUseCase } from "./application/use-cases/update-profile.use-case";
 import { GenerateUniqueUsernameService } from "./application/services/generate-unique-username.service";
 import { GetUserMeUseCase } from "./application/use-cases/get-user-me.use-case";
+import { ChangePasswordUseCase } from "./application/use-cases/change-password.use-case";
 
 @Module({
   controllers: [UserAuthController, UserProfileController],
@@ -38,6 +39,7 @@ import { GetUserMeUseCase } from "./application/use-cases/get-user-me.use-case";
     VerifyEmailUseCase,
     UpdateProfileUseCase,
     GenerateUniqueUsernameService,
+    ChangePasswordUseCase,
     GetUserMeUseCase
   ],
   exports: [UserFindRepository, UserUpdateRepository, PasswordHasher, UserCreateRepository, TokenGenerator, GenerateUniqueUsernameService],
