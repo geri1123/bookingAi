@@ -4,6 +4,11 @@ export enum PlanTier {
   PRO = "PRO",
   PRO_PLUS = "PRO_PLUS",
 }
+
+// Rendi i rritjes se planeve, perdoret per te krahasuar nese nje ndryshim
+// eshte upgrade apo downgrade (shih CreateUpgradeCheckoutUseCase).
+export const TIER_ORDER: PlanTier[] = [PlanTier.FREE, PlanTier.STARTER, PlanTier.PRO, PlanTier.PRO_PLUS];
+
 export interface PlanProps {
   id: string;
   tier: PlanTier;
@@ -14,7 +19,6 @@ export interface PlanProps {
   paddlePriceId: string | null;
   createdAt: Date;
 }
-
 
 export class PlanEntity {
   private constructor(private readonly props: PlanProps) {}

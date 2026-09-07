@@ -74,4 +74,15 @@ get paddleApiBaseUrl(): string {
     }
     return secret;
   }
+    get topupPriceId(): string {
+    const id = this.configService.get<string>("PADDLE_TOPUP_PRICE_ID");
+    if (!id) {
+      throw new Error("PADDLE_TOPUP_PRICE_ID duhet te jete i vendosur (Paddle > Catalog > Products).");
+    }
+    return id;
+  }
+
+  get topupMessageCount(): number {
+    return Number(this.configService.get<number>("TOPUP_MESSAGE_COUNT", 500));
+  }
 }

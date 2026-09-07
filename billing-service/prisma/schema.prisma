@@ -105,7 +105,22 @@ model UsageCounter {
   @@index([businessId])
   @@map("usage_counters")
 }
+model UsageTopup {
+  id String @id @default(uuid())
 
+  businessId String @map("business_id")
+
+  periodStart DateTime @map("period_start")
+
+  extraMessages Int @map("extra_messages")
+
+  paddleTransactionId String @unique @map("paddle_transaction_id")
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([businessId, periodStart])
+  @@map("usage_topups")
+}
 model KafkaEvent {
   id String @id @default(uuid())
 

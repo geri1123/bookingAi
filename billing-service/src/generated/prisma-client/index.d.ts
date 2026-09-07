@@ -34,6 +34,11 @@ export type Subscription = $Result.DefaultSelection<Prisma.$SubscriptionPayload>
  */
 export type UsageCounter = $Result.DefaultSelection<Prisma.$UsageCounterPayload>
 /**
+ * Model UsageTopup
+ * 
+ */
+export type UsageTopup = $Result.DefaultSelection<Prisma.$UsageTopupPayload>
+/**
  * Model KafkaEvent
  * 
  */
@@ -246,6 +251,16 @@ export class PrismaClient<
     * ```
     */
   get usageCounter(): Prisma.UsageCounterDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.usageTopup`: Exposes CRUD operations for the **UsageTopup** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more UsageTopups
+    * const usageTopups = await prisma.usageTopup.findMany()
+    * ```
+    */
+  get usageTopup(): Prisma.UsageTopupDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.kafkaEvent`: Exposes CRUD operations for the **KafkaEvent** model.
@@ -694,6 +709,7 @@ export namespace Prisma {
     PaddleWebhookEvent: 'PaddleWebhookEvent',
     Subscription: 'Subscription',
     UsageCounter: 'UsageCounter',
+    UsageTopup: 'UsageTopup',
     KafkaEvent: 'KafkaEvent'
   };
 
@@ -710,7 +726,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "plan" | "paddleWebhookEvent" | "subscription" | "usageCounter" | "kafkaEvent"
+      modelProps: "plan" | "paddleWebhookEvent" | "subscription" | "usageCounter" | "usageTopup" | "kafkaEvent"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -1010,6 +1026,80 @@ export namespace Prisma {
           }
         }
       }
+      UsageTopup: {
+        payload: Prisma.$UsageTopupPayload<ExtArgs>
+        fields: Prisma.UsageTopupFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.UsageTopupFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UsageTopupPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.UsageTopupFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UsageTopupPayload>
+          }
+          findFirst: {
+            args: Prisma.UsageTopupFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UsageTopupPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.UsageTopupFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UsageTopupPayload>
+          }
+          findMany: {
+            args: Prisma.UsageTopupFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UsageTopupPayload>[]
+          }
+          create: {
+            args: Prisma.UsageTopupCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UsageTopupPayload>
+          }
+          createMany: {
+            args: Prisma.UsageTopupCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.UsageTopupCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UsageTopupPayload>[]
+          }
+          delete: {
+            args: Prisma.UsageTopupDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UsageTopupPayload>
+          }
+          update: {
+            args: Prisma.UsageTopupUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UsageTopupPayload>
+          }
+          deleteMany: {
+            args: Prisma.UsageTopupDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.UsageTopupUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.UsageTopupUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UsageTopupPayload>[]
+          }
+          upsert: {
+            args: Prisma.UsageTopupUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UsageTopupPayload>
+          }
+          aggregate: {
+            args: Prisma.UsageTopupAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateUsageTopup>
+          }
+          groupBy: {
+            args: Prisma.UsageTopupGroupByArgs<ExtArgs>
+            result: $Utils.Optional<UsageTopupGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.UsageTopupCountArgs<ExtArgs>
+            result: $Utils.Optional<UsageTopupCountAggregateOutputType> | number
+          }
+        }
+      }
       KafkaEvent: {
         payload: Prisma.$KafkaEventPayload<ExtArgs>
         fields: Prisma.KafkaEventFieldRefs
@@ -1196,6 +1286,7 @@ export namespace Prisma {
     paddleWebhookEvent?: PaddleWebhookEventOmit
     subscription?: SubscriptionOmit
     usageCounter?: UsageCounterOmit
+    usageTopup?: UsageTopupOmit
     kafkaEvent?: KafkaEventOmit
   }
 
@@ -5639,6 +5730,1053 @@ export namespace Prisma {
 
 
   /**
+   * Model UsageTopup
+   */
+
+  export type AggregateUsageTopup = {
+    _count: UsageTopupCountAggregateOutputType | null
+    _avg: UsageTopupAvgAggregateOutputType | null
+    _sum: UsageTopupSumAggregateOutputType | null
+    _min: UsageTopupMinAggregateOutputType | null
+    _max: UsageTopupMaxAggregateOutputType | null
+  }
+
+  export type UsageTopupAvgAggregateOutputType = {
+    extraMessages: number | null
+  }
+
+  export type UsageTopupSumAggregateOutputType = {
+    extraMessages: number | null
+  }
+
+  export type UsageTopupMinAggregateOutputType = {
+    id: string | null
+    businessId: string | null
+    periodStart: Date | null
+    extraMessages: number | null
+    paddleTransactionId: string | null
+    createdAt: Date | null
+  }
+
+  export type UsageTopupMaxAggregateOutputType = {
+    id: string | null
+    businessId: string | null
+    periodStart: Date | null
+    extraMessages: number | null
+    paddleTransactionId: string | null
+    createdAt: Date | null
+  }
+
+  export type UsageTopupCountAggregateOutputType = {
+    id: number
+    businessId: number
+    periodStart: number
+    extraMessages: number
+    paddleTransactionId: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type UsageTopupAvgAggregateInputType = {
+    extraMessages?: true
+  }
+
+  export type UsageTopupSumAggregateInputType = {
+    extraMessages?: true
+  }
+
+  export type UsageTopupMinAggregateInputType = {
+    id?: true
+    businessId?: true
+    periodStart?: true
+    extraMessages?: true
+    paddleTransactionId?: true
+    createdAt?: true
+  }
+
+  export type UsageTopupMaxAggregateInputType = {
+    id?: true
+    businessId?: true
+    periodStart?: true
+    extraMessages?: true
+    paddleTransactionId?: true
+    createdAt?: true
+  }
+
+  export type UsageTopupCountAggregateInputType = {
+    id?: true
+    businessId?: true
+    periodStart?: true
+    extraMessages?: true
+    paddleTransactionId?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type UsageTopupAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which UsageTopup to aggregate.
+     */
+    where?: UsageTopupWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of UsageTopups to fetch.
+     */
+    orderBy?: UsageTopupOrderByWithRelationInput | UsageTopupOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: UsageTopupWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` UsageTopups from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` UsageTopups.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned UsageTopups
+    **/
+    _count?: true | UsageTopupCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: UsageTopupAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: UsageTopupSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: UsageTopupMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: UsageTopupMaxAggregateInputType
+  }
+
+  export type GetUsageTopupAggregateType<T extends UsageTopupAggregateArgs> = {
+        [P in keyof T & keyof AggregateUsageTopup]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateUsageTopup[P]>
+      : GetScalarType<T[P], AggregateUsageTopup[P]>
+  }
+
+
+
+
+  export type UsageTopupGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: UsageTopupWhereInput
+    orderBy?: UsageTopupOrderByWithAggregationInput | UsageTopupOrderByWithAggregationInput[]
+    by: UsageTopupScalarFieldEnum[] | UsageTopupScalarFieldEnum
+    having?: UsageTopupScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: UsageTopupCountAggregateInputType | true
+    _avg?: UsageTopupAvgAggregateInputType
+    _sum?: UsageTopupSumAggregateInputType
+    _min?: UsageTopupMinAggregateInputType
+    _max?: UsageTopupMaxAggregateInputType
+  }
+
+  export type UsageTopupGroupByOutputType = {
+    id: string
+    businessId: string
+    periodStart: Date
+    extraMessages: number
+    paddleTransactionId: string
+    createdAt: Date
+    _count: UsageTopupCountAggregateOutputType | null
+    _avg: UsageTopupAvgAggregateOutputType | null
+    _sum: UsageTopupSumAggregateOutputType | null
+    _min: UsageTopupMinAggregateOutputType | null
+    _max: UsageTopupMaxAggregateOutputType | null
+  }
+
+  type GetUsageTopupGroupByPayload<T extends UsageTopupGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<UsageTopupGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof UsageTopupGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], UsageTopupGroupByOutputType[P]>
+            : GetScalarType<T[P], UsageTopupGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type UsageTopupSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    businessId?: boolean
+    periodStart?: boolean
+    extraMessages?: boolean
+    paddleTransactionId?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["usageTopup"]>
+
+  export type UsageTopupSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    businessId?: boolean
+    periodStart?: boolean
+    extraMessages?: boolean
+    paddleTransactionId?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["usageTopup"]>
+
+  export type UsageTopupSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    businessId?: boolean
+    periodStart?: boolean
+    extraMessages?: boolean
+    paddleTransactionId?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["usageTopup"]>
+
+  export type UsageTopupSelectScalar = {
+    id?: boolean
+    businessId?: boolean
+    periodStart?: boolean
+    extraMessages?: boolean
+    paddleTransactionId?: boolean
+    createdAt?: boolean
+  }
+
+  export type UsageTopupOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "businessId" | "periodStart" | "extraMessages" | "paddleTransactionId" | "createdAt", ExtArgs["result"]["usageTopup"]>
+
+  export type $UsageTopupPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "UsageTopup"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      businessId: string
+      periodStart: Date
+      extraMessages: number
+      paddleTransactionId: string
+      createdAt: Date
+    }, ExtArgs["result"]["usageTopup"]>
+    composites: {}
+  }
+
+  type UsageTopupGetPayload<S extends boolean | null | undefined | UsageTopupDefaultArgs> = $Result.GetResult<Prisma.$UsageTopupPayload, S>
+
+  type UsageTopupCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<UsageTopupFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: UsageTopupCountAggregateInputType | true
+    }
+
+  export interface UsageTopupDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['UsageTopup'], meta: { name: 'UsageTopup' } }
+    /**
+     * Find zero or one UsageTopup that matches the filter.
+     * @param {UsageTopupFindUniqueArgs} args - Arguments to find a UsageTopup
+     * @example
+     * // Get one UsageTopup
+     * const usageTopup = await prisma.usageTopup.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends UsageTopupFindUniqueArgs>(args: SelectSubset<T, UsageTopupFindUniqueArgs<ExtArgs>>): Prisma__UsageTopupClient<$Result.GetResult<Prisma.$UsageTopupPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one UsageTopup that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {UsageTopupFindUniqueOrThrowArgs} args - Arguments to find a UsageTopup
+     * @example
+     * // Get one UsageTopup
+     * const usageTopup = await prisma.usageTopup.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends UsageTopupFindUniqueOrThrowArgs>(args: SelectSubset<T, UsageTopupFindUniqueOrThrowArgs<ExtArgs>>): Prisma__UsageTopupClient<$Result.GetResult<Prisma.$UsageTopupPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first UsageTopup that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UsageTopupFindFirstArgs} args - Arguments to find a UsageTopup
+     * @example
+     * // Get one UsageTopup
+     * const usageTopup = await prisma.usageTopup.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends UsageTopupFindFirstArgs>(args?: SelectSubset<T, UsageTopupFindFirstArgs<ExtArgs>>): Prisma__UsageTopupClient<$Result.GetResult<Prisma.$UsageTopupPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first UsageTopup that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UsageTopupFindFirstOrThrowArgs} args - Arguments to find a UsageTopup
+     * @example
+     * // Get one UsageTopup
+     * const usageTopup = await prisma.usageTopup.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends UsageTopupFindFirstOrThrowArgs>(args?: SelectSubset<T, UsageTopupFindFirstOrThrowArgs<ExtArgs>>): Prisma__UsageTopupClient<$Result.GetResult<Prisma.$UsageTopupPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more UsageTopups that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UsageTopupFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all UsageTopups
+     * const usageTopups = await prisma.usageTopup.findMany()
+     * 
+     * // Get first 10 UsageTopups
+     * const usageTopups = await prisma.usageTopup.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const usageTopupWithIdOnly = await prisma.usageTopup.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends UsageTopupFindManyArgs>(args?: SelectSubset<T, UsageTopupFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UsageTopupPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a UsageTopup.
+     * @param {UsageTopupCreateArgs} args - Arguments to create a UsageTopup.
+     * @example
+     * // Create one UsageTopup
+     * const UsageTopup = await prisma.usageTopup.create({
+     *   data: {
+     *     // ... data to create a UsageTopup
+     *   }
+     * })
+     * 
+     */
+    create<T extends UsageTopupCreateArgs>(args: SelectSubset<T, UsageTopupCreateArgs<ExtArgs>>): Prisma__UsageTopupClient<$Result.GetResult<Prisma.$UsageTopupPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many UsageTopups.
+     * @param {UsageTopupCreateManyArgs} args - Arguments to create many UsageTopups.
+     * @example
+     * // Create many UsageTopups
+     * const usageTopup = await prisma.usageTopup.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends UsageTopupCreateManyArgs>(args?: SelectSubset<T, UsageTopupCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many UsageTopups and returns the data saved in the database.
+     * @param {UsageTopupCreateManyAndReturnArgs} args - Arguments to create many UsageTopups.
+     * @example
+     * // Create many UsageTopups
+     * const usageTopup = await prisma.usageTopup.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many UsageTopups and only return the `id`
+     * const usageTopupWithIdOnly = await prisma.usageTopup.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends UsageTopupCreateManyAndReturnArgs>(args?: SelectSubset<T, UsageTopupCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UsageTopupPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a UsageTopup.
+     * @param {UsageTopupDeleteArgs} args - Arguments to delete one UsageTopup.
+     * @example
+     * // Delete one UsageTopup
+     * const UsageTopup = await prisma.usageTopup.delete({
+     *   where: {
+     *     // ... filter to delete one UsageTopup
+     *   }
+     * })
+     * 
+     */
+    delete<T extends UsageTopupDeleteArgs>(args: SelectSubset<T, UsageTopupDeleteArgs<ExtArgs>>): Prisma__UsageTopupClient<$Result.GetResult<Prisma.$UsageTopupPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one UsageTopup.
+     * @param {UsageTopupUpdateArgs} args - Arguments to update one UsageTopup.
+     * @example
+     * // Update one UsageTopup
+     * const usageTopup = await prisma.usageTopup.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends UsageTopupUpdateArgs>(args: SelectSubset<T, UsageTopupUpdateArgs<ExtArgs>>): Prisma__UsageTopupClient<$Result.GetResult<Prisma.$UsageTopupPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more UsageTopups.
+     * @param {UsageTopupDeleteManyArgs} args - Arguments to filter UsageTopups to delete.
+     * @example
+     * // Delete a few UsageTopups
+     * const { count } = await prisma.usageTopup.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends UsageTopupDeleteManyArgs>(args?: SelectSubset<T, UsageTopupDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more UsageTopups.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UsageTopupUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many UsageTopups
+     * const usageTopup = await prisma.usageTopup.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends UsageTopupUpdateManyArgs>(args: SelectSubset<T, UsageTopupUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more UsageTopups and returns the data updated in the database.
+     * @param {UsageTopupUpdateManyAndReturnArgs} args - Arguments to update many UsageTopups.
+     * @example
+     * // Update many UsageTopups
+     * const usageTopup = await prisma.usageTopup.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more UsageTopups and only return the `id`
+     * const usageTopupWithIdOnly = await prisma.usageTopup.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends UsageTopupUpdateManyAndReturnArgs>(args: SelectSubset<T, UsageTopupUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UsageTopupPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one UsageTopup.
+     * @param {UsageTopupUpsertArgs} args - Arguments to update or create a UsageTopup.
+     * @example
+     * // Update or create a UsageTopup
+     * const usageTopup = await prisma.usageTopup.upsert({
+     *   create: {
+     *     // ... data to create a UsageTopup
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the UsageTopup we want to update
+     *   }
+     * })
+     */
+    upsert<T extends UsageTopupUpsertArgs>(args: SelectSubset<T, UsageTopupUpsertArgs<ExtArgs>>): Prisma__UsageTopupClient<$Result.GetResult<Prisma.$UsageTopupPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of UsageTopups.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UsageTopupCountArgs} args - Arguments to filter UsageTopups to count.
+     * @example
+     * // Count the number of UsageTopups
+     * const count = await prisma.usageTopup.count({
+     *   where: {
+     *     // ... the filter for the UsageTopups we want to count
+     *   }
+     * })
+    **/
+    count<T extends UsageTopupCountArgs>(
+      args?: Subset<T, UsageTopupCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], UsageTopupCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a UsageTopup.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UsageTopupAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends UsageTopupAggregateArgs>(args: Subset<T, UsageTopupAggregateArgs>): Prisma.PrismaPromise<GetUsageTopupAggregateType<T>>
+
+    /**
+     * Group by UsageTopup.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UsageTopupGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends UsageTopupGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: UsageTopupGroupByArgs['orderBy'] }
+        : { orderBy?: UsageTopupGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, UsageTopupGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetUsageTopupGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the UsageTopup model
+   */
+  readonly fields: UsageTopupFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for UsageTopup.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__UsageTopupClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the UsageTopup model
+   */
+  interface UsageTopupFieldRefs {
+    readonly id: FieldRef<"UsageTopup", 'String'>
+    readonly businessId: FieldRef<"UsageTopup", 'String'>
+    readonly periodStart: FieldRef<"UsageTopup", 'DateTime'>
+    readonly extraMessages: FieldRef<"UsageTopup", 'Int'>
+    readonly paddleTransactionId: FieldRef<"UsageTopup", 'String'>
+    readonly createdAt: FieldRef<"UsageTopup", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * UsageTopup findUnique
+   */
+  export type UsageTopupFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UsageTopup
+     */
+    select?: UsageTopupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UsageTopup
+     */
+    omit?: UsageTopupOmit<ExtArgs> | null
+    /**
+     * Filter, which UsageTopup to fetch.
+     */
+    where: UsageTopupWhereUniqueInput
+  }
+
+  /**
+   * UsageTopup findUniqueOrThrow
+   */
+  export type UsageTopupFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UsageTopup
+     */
+    select?: UsageTopupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UsageTopup
+     */
+    omit?: UsageTopupOmit<ExtArgs> | null
+    /**
+     * Filter, which UsageTopup to fetch.
+     */
+    where: UsageTopupWhereUniqueInput
+  }
+
+  /**
+   * UsageTopup findFirst
+   */
+  export type UsageTopupFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UsageTopup
+     */
+    select?: UsageTopupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UsageTopup
+     */
+    omit?: UsageTopupOmit<ExtArgs> | null
+    /**
+     * Filter, which UsageTopup to fetch.
+     */
+    where?: UsageTopupWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of UsageTopups to fetch.
+     */
+    orderBy?: UsageTopupOrderByWithRelationInput | UsageTopupOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for UsageTopups.
+     */
+    cursor?: UsageTopupWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` UsageTopups from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` UsageTopups.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of UsageTopups.
+     */
+    distinct?: UsageTopupScalarFieldEnum | UsageTopupScalarFieldEnum[]
+  }
+
+  /**
+   * UsageTopup findFirstOrThrow
+   */
+  export type UsageTopupFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UsageTopup
+     */
+    select?: UsageTopupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UsageTopup
+     */
+    omit?: UsageTopupOmit<ExtArgs> | null
+    /**
+     * Filter, which UsageTopup to fetch.
+     */
+    where?: UsageTopupWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of UsageTopups to fetch.
+     */
+    orderBy?: UsageTopupOrderByWithRelationInput | UsageTopupOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for UsageTopups.
+     */
+    cursor?: UsageTopupWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` UsageTopups from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` UsageTopups.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of UsageTopups.
+     */
+    distinct?: UsageTopupScalarFieldEnum | UsageTopupScalarFieldEnum[]
+  }
+
+  /**
+   * UsageTopup findMany
+   */
+  export type UsageTopupFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UsageTopup
+     */
+    select?: UsageTopupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UsageTopup
+     */
+    omit?: UsageTopupOmit<ExtArgs> | null
+    /**
+     * Filter, which UsageTopups to fetch.
+     */
+    where?: UsageTopupWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of UsageTopups to fetch.
+     */
+    orderBy?: UsageTopupOrderByWithRelationInput | UsageTopupOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing UsageTopups.
+     */
+    cursor?: UsageTopupWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` UsageTopups from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` UsageTopups.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of UsageTopups.
+     */
+    distinct?: UsageTopupScalarFieldEnum | UsageTopupScalarFieldEnum[]
+  }
+
+  /**
+   * UsageTopup create
+   */
+  export type UsageTopupCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UsageTopup
+     */
+    select?: UsageTopupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UsageTopup
+     */
+    omit?: UsageTopupOmit<ExtArgs> | null
+    /**
+     * The data needed to create a UsageTopup.
+     */
+    data: XOR<UsageTopupCreateInput, UsageTopupUncheckedCreateInput>
+  }
+
+  /**
+   * UsageTopup createMany
+   */
+  export type UsageTopupCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many UsageTopups.
+     */
+    data: UsageTopupCreateManyInput | UsageTopupCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * UsageTopup createManyAndReturn
+   */
+  export type UsageTopupCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UsageTopup
+     */
+    select?: UsageTopupSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the UsageTopup
+     */
+    omit?: UsageTopupOmit<ExtArgs> | null
+    /**
+     * The data used to create many UsageTopups.
+     */
+    data: UsageTopupCreateManyInput | UsageTopupCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * UsageTopup update
+   */
+  export type UsageTopupUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UsageTopup
+     */
+    select?: UsageTopupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UsageTopup
+     */
+    omit?: UsageTopupOmit<ExtArgs> | null
+    /**
+     * The data needed to update a UsageTopup.
+     */
+    data: XOR<UsageTopupUpdateInput, UsageTopupUncheckedUpdateInput>
+    /**
+     * Choose, which UsageTopup to update.
+     */
+    where: UsageTopupWhereUniqueInput
+  }
+
+  /**
+   * UsageTopup updateMany
+   */
+  export type UsageTopupUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update UsageTopups.
+     */
+    data: XOR<UsageTopupUpdateManyMutationInput, UsageTopupUncheckedUpdateManyInput>
+    /**
+     * Filter which UsageTopups to update
+     */
+    where?: UsageTopupWhereInput
+    /**
+     * Limit how many UsageTopups to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * UsageTopup updateManyAndReturn
+   */
+  export type UsageTopupUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UsageTopup
+     */
+    select?: UsageTopupSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the UsageTopup
+     */
+    omit?: UsageTopupOmit<ExtArgs> | null
+    /**
+     * The data used to update UsageTopups.
+     */
+    data: XOR<UsageTopupUpdateManyMutationInput, UsageTopupUncheckedUpdateManyInput>
+    /**
+     * Filter which UsageTopups to update
+     */
+    where?: UsageTopupWhereInput
+    /**
+     * Limit how many UsageTopups to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * UsageTopup upsert
+   */
+  export type UsageTopupUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UsageTopup
+     */
+    select?: UsageTopupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UsageTopup
+     */
+    omit?: UsageTopupOmit<ExtArgs> | null
+    /**
+     * The filter to search for the UsageTopup to update in case it exists.
+     */
+    where: UsageTopupWhereUniqueInput
+    /**
+     * In case the UsageTopup found by the `where` argument doesn't exist, create a new UsageTopup with this data.
+     */
+    create: XOR<UsageTopupCreateInput, UsageTopupUncheckedCreateInput>
+    /**
+     * In case the UsageTopup was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<UsageTopupUpdateInput, UsageTopupUncheckedUpdateInput>
+  }
+
+  /**
+   * UsageTopup delete
+   */
+  export type UsageTopupDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UsageTopup
+     */
+    select?: UsageTopupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UsageTopup
+     */
+    omit?: UsageTopupOmit<ExtArgs> | null
+    /**
+     * Filter which UsageTopup to delete.
+     */
+    where: UsageTopupWhereUniqueInput
+  }
+
+  /**
+   * UsageTopup deleteMany
+   */
+  export type UsageTopupDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which UsageTopups to delete
+     */
+    where?: UsageTopupWhereInput
+    /**
+     * Limit how many UsageTopups to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * UsageTopup without action
+   */
+  export type UsageTopupDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UsageTopup
+     */
+    select?: UsageTopupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UsageTopup
+     */
+    omit?: UsageTopupOmit<ExtArgs> | null
+  }
+
+
+  /**
    * Model KafkaEvent
    */
 
@@ -6774,6 +7912,18 @@ export namespace Prisma {
   export type UsageCounterScalarFieldEnum = (typeof UsageCounterScalarFieldEnum)[keyof typeof UsageCounterScalarFieldEnum]
 
 
+  export const UsageTopupScalarFieldEnum: {
+    id: 'id',
+    businessId: 'businessId',
+    periodStart: 'periodStart',
+    extraMessages: 'extraMessages',
+    paddleTransactionId: 'paddleTransactionId',
+    createdAt: 'createdAt'
+  };
+
+  export type UsageTopupScalarFieldEnum = (typeof UsageTopupScalarFieldEnum)[keyof typeof UsageTopupScalarFieldEnum]
+
+
   export const KafkaEventScalarFieldEnum: {
     id: 'id',
     eventType: 'eventType',
@@ -7219,6 +8369,65 @@ export namespace Prisma {
     limitNotifiedAt?: DateTimeNullableWithAggregatesFilter<"UsageCounter"> | Date | string | null
   }
 
+  export type UsageTopupWhereInput = {
+    AND?: UsageTopupWhereInput | UsageTopupWhereInput[]
+    OR?: UsageTopupWhereInput[]
+    NOT?: UsageTopupWhereInput | UsageTopupWhereInput[]
+    id?: StringFilter<"UsageTopup"> | string
+    businessId?: StringFilter<"UsageTopup"> | string
+    periodStart?: DateTimeFilter<"UsageTopup"> | Date | string
+    extraMessages?: IntFilter<"UsageTopup"> | number
+    paddleTransactionId?: StringFilter<"UsageTopup"> | string
+    createdAt?: DateTimeFilter<"UsageTopup"> | Date | string
+  }
+
+  export type UsageTopupOrderByWithRelationInput = {
+    id?: SortOrder
+    businessId?: SortOrder
+    periodStart?: SortOrder
+    extraMessages?: SortOrder
+    paddleTransactionId?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type UsageTopupWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    paddleTransactionId?: string
+    AND?: UsageTopupWhereInput | UsageTopupWhereInput[]
+    OR?: UsageTopupWhereInput[]
+    NOT?: UsageTopupWhereInput | UsageTopupWhereInput[]
+    businessId?: StringFilter<"UsageTopup"> | string
+    periodStart?: DateTimeFilter<"UsageTopup"> | Date | string
+    extraMessages?: IntFilter<"UsageTopup"> | number
+    createdAt?: DateTimeFilter<"UsageTopup"> | Date | string
+  }, "id" | "paddleTransactionId">
+
+  export type UsageTopupOrderByWithAggregationInput = {
+    id?: SortOrder
+    businessId?: SortOrder
+    periodStart?: SortOrder
+    extraMessages?: SortOrder
+    paddleTransactionId?: SortOrder
+    createdAt?: SortOrder
+    _count?: UsageTopupCountOrderByAggregateInput
+    _avg?: UsageTopupAvgOrderByAggregateInput
+    _max?: UsageTopupMaxOrderByAggregateInput
+    _min?: UsageTopupMinOrderByAggregateInput
+    _sum?: UsageTopupSumOrderByAggregateInput
+  }
+
+  export type UsageTopupScalarWhereWithAggregatesInput = {
+    AND?: UsageTopupScalarWhereWithAggregatesInput | UsageTopupScalarWhereWithAggregatesInput[]
+    OR?: UsageTopupScalarWhereWithAggregatesInput[]
+    NOT?: UsageTopupScalarWhereWithAggregatesInput | UsageTopupScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"UsageTopup"> | string
+    businessId?: StringWithAggregatesFilter<"UsageTopup"> | string
+    periodStart?: DateTimeWithAggregatesFilter<"UsageTopup"> | Date | string
+    extraMessages?: IntWithAggregatesFilter<"UsageTopup"> | number
+    paddleTransactionId?: StringWithAggregatesFilter<"UsageTopup"> | string
+    createdAt?: DateTimeWithAggregatesFilter<"UsageTopup"> | Date | string
+  }
+
   export type KafkaEventWhereInput = {
     AND?: KafkaEventWhereInput | KafkaEventWhereInput[]
     OR?: KafkaEventWhereInput[]
@@ -7576,6 +8785,69 @@ export namespace Prisma {
     periodEnd?: DateTimeFieldUpdateOperationsInput | Date | string
     messageCount?: IntFieldUpdateOperationsInput | number
     limitNotifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type UsageTopupCreateInput = {
+    id?: string
+    businessId: string
+    periodStart: Date | string
+    extraMessages: number
+    paddleTransactionId: string
+    createdAt?: Date | string
+  }
+
+  export type UsageTopupUncheckedCreateInput = {
+    id?: string
+    businessId: string
+    periodStart: Date | string
+    extraMessages: number
+    paddleTransactionId: string
+    createdAt?: Date | string
+  }
+
+  export type UsageTopupUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    businessId?: StringFieldUpdateOperationsInput | string
+    periodStart?: DateTimeFieldUpdateOperationsInput | Date | string
+    extraMessages?: IntFieldUpdateOperationsInput | number
+    paddleTransactionId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type UsageTopupUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    businessId?: StringFieldUpdateOperationsInput | string
+    periodStart?: DateTimeFieldUpdateOperationsInput | Date | string
+    extraMessages?: IntFieldUpdateOperationsInput | number
+    paddleTransactionId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type UsageTopupCreateManyInput = {
+    id?: string
+    businessId: string
+    periodStart: Date | string
+    extraMessages: number
+    paddleTransactionId: string
+    createdAt?: Date | string
+  }
+
+  export type UsageTopupUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    businessId?: StringFieldUpdateOperationsInput | string
+    periodStart?: DateTimeFieldUpdateOperationsInput | Date | string
+    extraMessages?: IntFieldUpdateOperationsInput | number
+    paddleTransactionId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type UsageTopupUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    businessId?: StringFieldUpdateOperationsInput | string
+    periodStart?: DateTimeFieldUpdateOperationsInput | Date | string
+    extraMessages?: IntFieldUpdateOperationsInput | number
+    paddleTransactionId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type KafkaEventCreateInput = {
@@ -8038,6 +9310,41 @@ export namespace Prisma {
 
   export type UsageCounterSumOrderByAggregateInput = {
     messageCount?: SortOrder
+  }
+
+  export type UsageTopupCountOrderByAggregateInput = {
+    id?: SortOrder
+    businessId?: SortOrder
+    periodStart?: SortOrder
+    extraMessages?: SortOrder
+    paddleTransactionId?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type UsageTopupAvgOrderByAggregateInput = {
+    extraMessages?: SortOrder
+  }
+
+  export type UsageTopupMaxOrderByAggregateInput = {
+    id?: SortOrder
+    businessId?: SortOrder
+    periodStart?: SortOrder
+    extraMessages?: SortOrder
+    paddleTransactionId?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type UsageTopupMinOrderByAggregateInput = {
+    id?: SortOrder
+    businessId?: SortOrder
+    periodStart?: SortOrder
+    extraMessages?: SortOrder
+    paddleTransactionId?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type UsageTopupSumOrderByAggregateInput = {
+    extraMessages?: SortOrder
   }
   export type JsonFilter<$PrismaModel = never> =
     | PatchUndefined<

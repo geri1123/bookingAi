@@ -1,8 +1,10 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { PrismaService } from "../../../../infrastructure/prisma/prisma.service";
+import { AppConfigService } from "../../../../config/config.service";
 import { SubscriptionFindRepository } from "../../domain/repositories/subscription-find.repository";
 import { SubscriptionWriteRepository } from "../../domain/repositories/subscription-write.repository";
 import { PlanFindRepository } from "../../domain/repositories/plan-find.repository";
+import { UsageTopupRepository } from "../../domain/repositories/usage-topup.repository";
 import { SubscriptionEntity } from "../../domain/entities/subscription.entity";
 import { SubscriptionNotificationService } from "../services/subscription-notification.service";
 
@@ -17,7 +19,7 @@ export interface PaddleWebhookEventPayload {
     items?: { price?: { id?: string } }[];
     billing_period?: { starts_at?: string; ends_at?: string };
     scheduled_change?: { action: string; effective_at?: string } | null;
-    custom_data?: { businessId?: string } | null;
+    custom_data?: { businessId?: string; type?: string } | null;
   };
 }
 
@@ -27,9 +29,11 @@ export class HandlePaddleWebhookUseCase {
 
   constructor(
     private readonly prisma: PrismaService,
+    private readonly appConfig: AppConfigService,
     private readonly subscriptionFindRepo: SubscriptionFindRepository,
     private readonly subscriptionWriteRepo: SubscriptionWriteRepository,
     private readonly planFindRepo: PlanFindRepository,
+    private readonly usageTopupRepo: UsageTopupRepository,
     private readonly notificationService: SubscriptionNotificationService,
   ) {}
 
@@ -40,6 +44,11 @@ export class HandlePaddleWebhookUseCase {
       });
     } catch (err) {
       this.logger.log(`Event ${payload.event_id} tashme i perpunuar (idempotent skip).`);
+      return;
+    }
+
+    if (payload.event_type === "transaction.completed" && payload.data.custom_data?.type === "topup") {
+      await this.handleTopupCompleted(payload.data);
       return;
     }
 
@@ -135,11 +144,6 @@ export class HandlePaddleWebhookUseCase {
       const periodEnd = data.billing_period?.ends_at
         ? new Date(data.billing_period.ends_at)
         : new Date(periodStart.getTime() + plan.durationDays * 24 * 60 * 60 * 1000);
-      // Paddle dergon "subscription.updated" edhe kur nje anulim ne fund te
-      // periudhes vetem sa eshte PLANIFIKUAR (jo vetem kur behet efektiv -
-      // ai eshte eventi i vecante "subscription.canceled"). Nese ekziston
-      // scheduled_change, autoRenew=false - perndryshe do e mbishkruante
-      // gabimisht anulimin qe perdoruesi sapo kishte kerkuar.
       const autoRenew = !data.scheduled_change;
       sub.changePlan(plan.id, periodStart, periodEnd, autoRenew);
     });
@@ -164,5 +168,38 @@ export class HandlePaddleWebhookUseCase {
 
   private async handlePaymentFailed(paddleSubscriptionId: string): Promise<void> {
     await this.withLockedSubscription(paddleSubscriptionId, (sub) => sub.markPastDue());
+  }
+
+  private async handleTopupCompleted(data: PaddleWebhookEventPayload["data"]): Promise<void> {
+    const businessId = data.custom_data?.businessId;
+    const transactionId = data.id;
+    const priceId = data.items?.[0]?.price?.id;
+
+    if (!businessId) {
+      this.logger.error(`transaction.completed (topup) pa custom_data.businessId (txnId=${transactionId})`);
+      return;
+    }
+
+    if (priceId !== this.appConfig.topupPriceId) {
+      this.logger.error(
+        `transaction.completed (topup) me price_id te papritur (${priceId}), s'kredituar (txnId=${transactionId})`,
+      );
+      return;
+    }
+
+    const subscription = await this.subscriptionFindRepo.findByBusinessId(businessId);
+    if (!subscription) {
+      this.logger.error(`Topup per businessId=${businessId} - s'u gjet subscription lokale`);
+      return;
+    }
+
+    await this.usageTopupRepo.createIfNotExists({
+      businessId,
+      periodStart: subscription.currentPeriodStart,
+      extraMessages: this.appConfig.topupMessageCount,
+      paddleTransactionId: transactionId,
+    });
+
+    this.logger.log(`Topup i kredituar: businessId=${businessId}, +${this.appConfig.topupMessageCount} mesazhe`);
   }
 }

@@ -20,6 +20,7 @@ export class SubscriptionAccessPolicy {
     subscription: SubscriptionEntity | null,
     plan: PlanEntity | null,
     usage: UsageCounterEntity | null,
+    topupExtra: number = 0,
     now: Date = new Date(),
   ): AiAccessResult {
     if (!subscription) {
@@ -35,7 +36,8 @@ export class SubscriptionAccessPolicy {
       };
     }
 
-    const limit = plan?.messageLimit ?? null;
+    const baseLimit = plan?.messageLimit ?? null;
+    const limit = baseLimit !== null ? baseLimit + topupExtra : null;
     const autoRenew = subscription.autoRenew;
     const currentPeriodEnd = subscription.currentPeriodEnd;
     const planTier = plan?.tier ?? null;

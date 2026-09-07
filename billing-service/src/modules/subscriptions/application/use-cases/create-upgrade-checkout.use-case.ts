@@ -2,7 +2,10 @@ import { Injectable, HttpStatus } from "@nestjs/common";
 import { AppConfigService } from "../../../../config/config.service";
 import { PlanFindRepository } from "../../domain/repositories/plan-find.repository";
 import { SubscriptionFindRepository } from "../../domain/repositories/subscription-find.repository";
-import { PlanTier } from "../../domain/entities/plan.entity";
+import { UsageCounterRepository } from "../../domain/repositories/usage-counter.repository";
+import { ProvisionFreeSubscriptionService } from "../services/provision-free-subscription.service";
+import { PlanTier, PlanEntity, TIER_ORDER } from "../../domain/entities/plan.entity";
+import { SubscriptionEntity } from "../../domain/entities/subscription.entity";
 import { AppException } from "../../../../common/exceptions/app.exception";
 import { SubscriptionErrorCode } from "../../domain/errors/subscription-error-codes.enum";
 
@@ -13,12 +16,24 @@ export interface UpgradeCheckoutResult {
   message: string;
 }
 
+type ProrationMode = "prorated_immediately" | "full_immediately";
+
+// Sa % e kuotes se mesazheve te planit AKTUAL (para upgrade) lejohet te jete
+// konsumuar qe klienti te marre ende kredit te plote kohor nga Paddle.
+// Mbi kete prag, upgrade-i faturon te plote (pa kredit) - sepse kostoja jone
+// reale e AI-se per ate periudhe eshte tashme e konsumuar/paguar nga ana jone,
+// dhe s'duam ta krediojme klientin per kohe qe teorikisht "s'ka perdorur"
+// ndersa ka perdorur tashme vleren (mesazhet).
+const PRORATION_USAGE_THRESHOLD = 0.7;
+
 @Injectable()
 export class CreateUpgradeCheckoutUseCase {
   constructor(
     private readonly appConfig: AppConfigService,
     private readonly planFindRepo: PlanFindRepository,
     private readonly subscriptionFindRepo: SubscriptionFindRepository,
+    private readonly usageCounterRepo: UsageCounterRepository,
+    private readonly provisionFreeSubscription: ProvisionFreeSubscriptionService,
   ) {}
 
   async execute(businessId: string, targetTier: PlanTier): Promise<UpgradeCheckoutResult> {
@@ -39,7 +54,11 @@ export class CreateUpgradeCheckoutUseCase {
       );
     }
 
-    const subscription = await this.subscriptionFindRepo.findByBusinessId(businessId);
+    let subscription = await this.subscriptionFindRepo.findByBusinessId(businessId);
+    if (!subscription) {
+      await this.provisionFreeSubscription.provision(businessId);
+      subscription = await this.subscriptionFindRepo.findByBusinessId(businessId);
+    }
     if (!subscription) {
       throw new AppException(
         SubscriptionErrorCode.SUBSCRIPTION_NOT_FOUND,
@@ -58,13 +77,27 @@ export class CreateUpgradeCheckoutUseCase {
       };
     }
 
+    if (currentPlan && this.isDowngrade(currentPlan.tier, targetTier)) {
+      throw new AppException(
+        SubscriptionErrorCode.DOWNGRADE_NOT_SUPPORTED,
+        { field: "targetTier", currentTier: currentPlan.tier, targetTier },
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+
     if (subscription.paymentProvider === "paddle" && subscription.externalReference) {
-      await this.updateExistingPaddleSubscription(subscription.externalReference, plan.paddlePriceId);
+      const prorationMode = await this.resolveProrationMode(subscription, currentPlan);
+
+      await this.updateExistingPaddleSubscription(subscription.externalReference, plan.paddlePriceId, prorationMode);
+
       return {
         requiresCheckout: false,
         checkoutUrl: null,
         transactionId: null,
-        message: `Plani u ndryshua ne ${targetTier} direkt - s'ka nevoje per pagese te re, Paddle e llogarit vete diferencen.`,
+        message:
+          prorationMode === "prorated_immediately"
+            ? `Plani u ndryshua ne ${targetTier} - kredit i dhene per kohen e pashpenzuar te planit te vjeter.`
+            : `Plani u ndryshua ne ${targetTier} - pa kredit, sepse plani i vjeter eshte konsumuar mbi ${Math.round(PRORATION_USAGE_THRESHOLD * 100)}%.`,
       };
     }
 
@@ -101,7 +134,33 @@ export class CreateUpgradeCheckoutUseCase {
     };
   }
 
-  private async updateExistingPaddleSubscription(paddleSubscriptionId: string, newPriceId: string): Promise<void> {
+  private isDowngrade(currentTier: PlanTier, targetTier: PlanTier): boolean {
+    return TIER_ORDER.indexOf(targetTier) < TIER_ORDER.indexOf(currentTier);
+  }
+
+  private async resolveProrationMode(
+    subscription: SubscriptionEntity,
+    currentPlan: PlanEntity | null,
+  ): Promise<ProrationMode> {
+    if (!currentPlan || currentPlan.isUnlimited || currentPlan.messageLimit === null) {
+      return "prorated_immediately";
+    }
+
+    const usage = await this.usageCounterRepo.findByBusinessAndPeriod(
+      subscription.businessId,
+      subscription.currentPeriodStart,
+    );
+    const consumed = usage?.messageCount ?? 0;
+    const percentUsed = consumed / currentPlan.messageLimit;
+
+    return percentUsed < PRORATION_USAGE_THRESHOLD ? "prorated_immediately" : "full_immediately";
+  }
+
+  private async updateExistingPaddleSubscription(
+    paddleSubscriptionId: string,
+    newPriceId: string,
+    prorationMode: ProrationMode,
+  ): Promise<void> {
     const response = await fetch(
       `${this.appConfig.paddleApiBaseUrl}/subscriptions/${paddleSubscriptionId}`,
       {
@@ -112,7 +171,7 @@ export class CreateUpgradeCheckoutUseCase {
         },
         body: JSON.stringify({
           items: [{ price_id: newPriceId, quantity: 1 }],
-          proration_billing_mode: "prorated_immediately",
+          proration_billing_mode: prorationMode,
         }),
       },
     );

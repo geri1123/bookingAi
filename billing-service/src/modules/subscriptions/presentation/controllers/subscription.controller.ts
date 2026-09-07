@@ -5,10 +5,11 @@ import { SubscriptionGuardService } from "../../application/services/subscriptio
 import { PrismaSubscriptionWriteRepository } from "../../persistence/repositories/prisma-subscription-write.repository";
 import { SubscriptionWriteRepository } from "../../domain/repositories/subscription-write.repository";
 import { CreateUpgradeCheckoutUseCase } from "../../application/use-cases/create-upgrade-checkout.use-case";
+import { PurchaseMessageTopupUseCase } from "../../application/use-cases/purchase-message-topup.use-case";
 import { PlanTier } from "../../domain/entities/plan.entity";
 import { CancelSubscriptionUseCase } from "../../application/use-cases/cancel-subscription.use-case";
 import { ResumeSubscriptionUseCase } from "../../application/use-cases/resume-subscription.use-case";
-
+import { SetAutoRenewDto } from "../dto/set-auto-renew.dto";
 
 @Controller("subscriptions")
 @UseGuards(JwtAuthGuard, BusinessContextGuard, RolesGuard)
@@ -16,6 +17,7 @@ export class SubscriptionController {
   constructor(
     private readonly subscriptionGuard: SubscriptionGuardService,
     private readonly createUpgradeCheckoutUseCase: CreateUpgradeCheckoutUseCase,
+    private readonly purchaseMessageTopupUseCase: PurchaseMessageTopupUseCase,
     private readonly cancelSubscriptionUseCase: CancelSubscriptionUseCase,
     private readonly resumeSubscriptionUseCase: ResumeSubscriptionUseCase,
   ) {}
@@ -26,7 +28,6 @@ export class SubscriptionController {
     return { success: true, ...result };
   }
 
-
   @Post("upgrade-checkout")
   @Roles('OWNER')
   async createUpgradeCheckout(
@@ -36,13 +37,21 @@ export class SubscriptionController {
     const result = await this.createUpgradeCheckoutUseCase.execute(user.businessId as string, targetTier);
     return { success: true, ...result };
   }
+
+  @Post("topup-checkout")
+  @Roles('OWNER')
+  async purchaseTopup(@CurrentUser() user: JwtPayload) {
+    const result = await this.purchaseMessageTopupUseCase.execute(user.businessId as string);
+    return { success: true, ...result };
+  }
+
   @Patch("auto-renew")
   @Roles('OWNER')
   async setAutoRenew(
     @CurrentUser() user: JwtPayload,
-    @Body("autoRenew", ParseBoolPipe) autoRenew: boolean,
+    @Body() dto: SetAutoRenewDto,
   ) {
-    if (autoRenew) {
+    if (dto.autoRenew) {
       await this.resumeSubscriptionUseCase.execute(user.businessId as string);
       return { success: true, autoRenew: true };
     }

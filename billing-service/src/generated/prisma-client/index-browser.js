@@ -161,6 +161,15 @@ exports.Prisma.UsageCounterScalarFieldEnum = {
   limitNotifiedAt: 'limitNotifiedAt'
 };
 
+exports.Prisma.UsageTopupScalarFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  periodStart: 'periodStart',
+  extraMessages: 'extraMessages',
+  paddleTransactionId: 'paddleTransactionId',
+  createdAt: 'createdAt'
+};
+
 exports.Prisma.KafkaEventScalarFieldEnum = {
   id: 'id',
   eventType: 'eventType',
@@ -222,6 +231,7 @@ exports.Prisma.ModelName = {
   PaddleWebhookEvent: 'PaddleWebhookEvent',
   Subscription: 'Subscription',
   UsageCounter: 'UsageCounter',
+  UsageTopup: 'UsageTopup',
   KafkaEvent: 'KafkaEvent'
 };
 

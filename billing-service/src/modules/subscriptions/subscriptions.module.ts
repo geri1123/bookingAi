@@ -32,6 +32,9 @@ import { CoreServiceClient } from "./infrastructure/http/core-service.client";
 import { CreateUpgradeCheckoutUseCase } from "./application/use-cases/create-upgrade-checkout.use-case";
 import { CancelSubscriptionUseCase } from "./application/use-cases/cancel-subscription.use-case";
 import { ResumeSubscriptionUseCase } from "./application/use-cases/resume-subscription.use-case";
+import { PrismaUsageTopupRepository } from "./persistence/repositories/prisma-usage-topup.repository";
+import { UsageTopupRepository } from "./domain/repositories/usage-topup.repository";
+import { PurchaseMessageTopupUseCase } from "./application/use-cases/purchase-message-topup.use-case";
 @Module({
   // AuthLibModule duhet importuar KETU (jo vetem ne app.module) sepse
   // SubscriptionController perdor JwtAuthGuard, qe varet nga JwtStrategy.
@@ -42,6 +45,7 @@ import { ResumeSubscriptionUseCase } from "./application/use-cases/resume-subscr
     { provide: SubscriptionFindRepository, useClass: PrismaSubscriptionFindRepository },
     { provide: SubscriptionWriteRepository, useClass: PrismaSubscriptionWriteRepository },
     { provide: UsageCounterRepository, useClass: PrismaUsageCounterRepository },
+    { provide: UsageTopupRepository, useClass: PrismaUsageTopupRepository },
     HandlePaddleWebhookUseCase,
     PaddleWebhookSignatureVerifier,
     SubscriptionGuardService,
@@ -49,6 +53,7 @@ import { ResumeSubscriptionUseCase } from "./application/use-cases/resume-subscr
     ProvisionFreeSubscriptionService,
     SubscriptionNotificationService,
     SubscriptionExpiryCheckerService,
+    PurchaseMessageTopupUseCase,
       CoreServiceClient,
     BusinessEventsConsumer,
     InternalApiKeyGuard,
