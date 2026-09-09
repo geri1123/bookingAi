@@ -13,6 +13,8 @@ export interface AiAccessResult {
   currentPeriodEnd: Date | null;
   planTier: string | null;
   planName: string | null;
+  topupMessageCount: number;
+  topupPriceCents: number;
 }
 
 export class SubscriptionAccessPolicy {
@@ -21,6 +23,8 @@ export class SubscriptionAccessPolicy {
     plan: PlanEntity | null,
     usage: UsageCounterEntity | null,
     topupExtra: number = 0,
+    topupMessageCount: number = 0,
+    topupPriceCents: number = 0,
     now: Date = new Date(),
   ): AiAccessResult {
     if (!subscription) {
@@ -33,6 +37,8 @@ export class SubscriptionAccessPolicy {
         currentPeriodEnd: null,
         planTier: null,
         planName: null,
+        topupMessageCount,
+        topupPriceCents,
       };
     }
 
@@ -53,6 +59,8 @@ export class SubscriptionAccessPolicy {
         currentPeriodEnd,
         planTier,
         planName,
+        topupMessageCount,
+        topupPriceCents,
       };
     }
 
@@ -68,6 +76,8 @@ export class SubscriptionAccessPolicy {
         currentPeriodEnd,
         planTier,
         planName,
+        topupMessageCount,
+        topupPriceCents,
       };
     }
 
@@ -80,6 +90,8 @@ export class SubscriptionAccessPolicy {
       currentPeriodEnd,
       planTier,
       planName,
+      topupMessageCount,
+      topupPriceCents,
     };
   }
 }

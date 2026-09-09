@@ -16,6 +16,7 @@ import { PrismaInvitationCreateRepository } from "./infrastucture/persistence/re
 import { PrismaInvitationFindRepository } from "./infrastucture/persistence/repositories/prisma-invitation-find.repository";
 import { PrismaInvitationUpdateRepository } from "./infrastucture/persistence/repositories/prisma-invitation-update.repository";
 import { AcceptInvitationUseCase } from "./application/use-cases/accept-invitation.use-case";
+import { ExpireInvitationsTask } from "./application/tasks/expire-invitations.task";
 
 @Module({
   imports: [
@@ -34,6 +35,7 @@ import { AcceptInvitationUseCase } from "./application/use-cases/accept-invitati
     GetInvitationPreviewUseCase,
     AcceptInvitationRegisterUseCase,
     AcceptInvitationUseCase,
+    ExpireInvitationsTask
   ],
   exports: [InvitationFindRepository, InvitationUpdateRepository],
 })

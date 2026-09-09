@@ -12,12 +12,13 @@ export class PrismaBusinessMemberFindRepository implements BusinessMemberFindRep
   async findByUserId(userId: string): Promise<MembershipSummary[]> {
     const rows = await this.prisma.businessMember.findMany({
       where: { userId },
-      include: { business: { select: { name: true } } },
+      include: { business: { select: { name: true  , profileImageUrl: true} } },
     });
     return rows.map((row) => ({
       businessId: row.businessId,
       businessName: row.business.name,
       role: row.role as MembershipSummary["role"],
+      profileImageUrl: row.business.profileImageUrl,
     }));
   }
 
@@ -29,13 +30,14 @@ export class PrismaBusinessMemberFindRepository implements BusinessMemberFindRep
   async findMembership(userId: string, businessId: string): Promise<MembershipSummary | null> {
     const row = await this.prisma.businessMember.findFirst({
       where: { userId, businessId },
-      include: { business: { select: { name: true } } },
+      include: { business: { select: { name: true  , profileImageUrl: true} } },
     });
     if (!row) return null;
     return {
       businessId: row.businessId,
       businessName: row.business.name,
       role: row.role as MembershipSummary["role"],
+      profileImageUrl: row.business.profileImageUrl,
     };
   }
 

@@ -1,4 +1,5 @@
 import { Injectable } from "@nestjs/common";
+import { AppConfigService } from "../../../../config/config.service";
 import { SubscriptionFindRepository } from "../../domain/repositories/subscription-find.repository";
 import { PlanFindRepository } from "../../domain/repositories/plan-find.repository";
 import { UsageCounterRepository } from "../../domain/repositories/usage-counter.repository";
@@ -9,6 +10,7 @@ import { ProvisionFreeSubscriptionService } from "./provision-free-subscription.
 @Injectable()
 export class SubscriptionGuardService {
   constructor(
+    private readonly appConfig: AppConfigService,
     private readonly subscriptionFindRepo: SubscriptionFindRepository,
     private readonly planFindRepo: PlanFindRepository,
     private readonly usageCounterRepo: UsageCounterRepository,
@@ -19,6 +21,7 @@ export class SubscriptionGuardService {
   async checkAiAccess(businessId: string): Promise<AiAccessResult> {
     let subscription = await this.subscriptionFindRepo.findByBusinessId(businessId);
     if (!subscription) {
+      // Vetprovizionim - shiko komentin identik te CreateUpgradeCheckoutUseCase.
       await this.provisionFreeSubscription.provision(businessId);
       subscription = await this.subscriptionFindRepo.findByBusinessId(businessId);
     }
@@ -32,6 +35,8 @@ export class SubscriptionGuardService {
         currentPeriodEnd: null,
         planTier: null,
         planName: null,
+        topupMessageCount: this.appConfig.topupMessageCount,
+        topupPriceCents: this.appConfig.topupPriceCents,
       };
     }
 
@@ -45,6 +50,13 @@ export class SubscriptionGuardService {
         ? await this.usageTopupRepo.sumExtraMessages(businessId, subscription.currentPeriodStart)
         : 0;
 
-    return SubscriptionAccessPolicy.evaluate(subscription, plan, usage, topupExtra);
+    return SubscriptionAccessPolicy.evaluate(
+      subscription,
+      plan,
+      usage,
+      topupExtra,
+      this.appConfig.topupMessageCount,
+      this.appConfig.topupPriceCents,
+    );
   }
 }

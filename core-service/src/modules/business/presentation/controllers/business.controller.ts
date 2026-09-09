@@ -101,6 +101,6 @@ export class BusinessController {
   @UseGuards(BusinessContextGuard)
   @Get("me")
   async getMe(@CurrentUser() user: JwtPayload) {
-    return this.getBusinessMeUseCase.execute(user.businessId!);
+    return this.getBusinessMeUseCase.execute(user.businessId!, user.sub);
   }
 }

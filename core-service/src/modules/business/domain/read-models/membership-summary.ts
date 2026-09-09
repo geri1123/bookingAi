@@ -4,4 +4,5 @@ export interface MembershipSummary {
   businessId: string;
   businessName: string;
   role: BusinessMemberRole;
+   profileImageUrl: string | null; 
 }

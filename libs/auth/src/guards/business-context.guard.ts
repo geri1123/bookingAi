@@ -15,7 +15,7 @@ export class BusinessContextGuard implements CanActivate {
     const user: JwtPayload = req.user;
 
     if (!user?.businessId) {
-      throw new ForbiddenException("Duhet te zgjidhni nje biznes fillimisht");
+      throw new ForbiddenException("You must select a business to access this resource.");
     }
     return true;
   }

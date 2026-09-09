@@ -82,7 +82,17 @@ get paddleApiBaseUrl(): string {
     return id;
   }
 
+  // get topupMessageCount(): number {
+  //   return Number(this.configService.get<number>("TOPUP_MESSAGE_COUNT", 500));
+  // }
   get topupMessageCount(): number {
     return Number(this.configService.get<number>("TOPUP_MESSAGE_COUNT", 500));
+  }
+
+  // Cmimi i top-up-it (ne cent) - vetem PER SHFAQJE te frontend-i, s'perdoret
+  // fare per faturim real (ai llogaritet nga vete Paddle, sipas price_id).
+  // Mbaje ne sinkron dorazi kur ndryshon cmimin te Paddle Dashboard.
+  get topupPriceCents(): number {
+    return Number(this.configService.get<number>("TOPUP_PRICE_CENTS", 2200));
   }
 }
