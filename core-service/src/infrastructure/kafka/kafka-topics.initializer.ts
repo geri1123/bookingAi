@@ -23,13 +23,11 @@ const REQUIRED_TOPICS = [
   "business.profile-image.updated",
   "business.location.updated",
   "user.password-reset.requested",
-   "subscription.created",
-   "subscription.canceled",
-   "subscription.message-limit-reached",
-   "subscription.expired",
-   "subscription.created"
+  "subscription.created",
+  "subscription.canceled",
+  "subscription.message-limit-reached",
+  "subscription.expired",
 ];
-
 
 const HIGH_VOLUME_TOPICS: Record<string, number> = {
   "business.setup-reminder-check": 6,
@@ -52,10 +50,13 @@ export class KafkaTopicsInitializer implements OnModuleInit {
 
     try {
       const existingTopics = await admin.listTopics();
-      const missingTopics = REQUIRED_TOPICS.filter((t) => !existingTopics.includes(t));
+      const missingTopics = [...new Set(REQUIRED_TOPICS)].filter(
+        (t) => !existingTopics.includes(t),
+      );
 
       if (missingTopics.length > 0) {
         await admin.createTopics({
+          waitForLeaders: true,
           topics: missingTopics.map((topic) => ({
             topic,
             numPartitions: HIGH_VOLUME_TOPICS[topic] ?? 1,

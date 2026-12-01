@@ -1,14 +1,15 @@
 import {
   BadRequestException, Body, Controller, Get, Headers, HttpCode, HttpStatus,
-  Logger, Post, Query, RawBodyRequest, Req,
+  Post, Query, RawBodyRequest, Req,
 } from "@nestjs/common";
 import { Request } from "express";
 import { Public } from "@bookingai/auth";
-import { WebhookIdempotencyService } from "../../../../infrastructure/redis/webhook-idempotency.service";
 import { AppConfigService } from "../../../../config/config.service";
 import { MetaWebhookSignatureVerifier } from "../../infrastructure/security/meta-webhook-signature.verifier";
-import { HandleInboundMessageUseCase } from "../../application/handle-inbound-message.use-case";
 import { ChannelType } from "../../domain/entities/channel-type.enum";
+import { InboundMessageDraft } from "../../domain/entities/inbound-message";
+import { InboundMessageInboxRepository } from "../../domain/repositories/inbound-message-inbox.repository";
+import { InboxWorkerService } from "../../application/inbox/inbox-worker.service";
 
 interface WhatsappMessage {
   id: string;
@@ -34,13 +35,11 @@ interface WhatsappWebhookPayload {
 @Public()
 @Controller("webhooks/whatsapp")
 export class WhatsappWebhookController {
-  private readonly logger = new Logger(WhatsappWebhookController.name);
-
   constructor(
     private readonly appConfig: AppConfigService,
     private readonly signatureVerifier: MetaWebhookSignatureVerifier,
-    private readonly handleInboundMessage: HandleInboundMessageUseCase,
-    private readonly idempotencyService: WebhookIdempotencyService,
+    private readonly inbox: InboundMessageInboxRepository,
+    private readonly inboxWorker: InboxWorkerService,
   ) {}
 
   @Get()
@@ -53,6 +52,14 @@ export class WhatsappWebhookController {
     throw new BadRequestException("Verifikim i pavlefshem.");
   }
 
+  /**
+   * Webhook-u vetem e ruan mesazhin ne inbox (Postgres) dhe kthen 200. Perpunimi (AI +
+   * pergjigjja) behet nga InboxWorkerService, me riprovime.
+   *
+   * Nese ruajtja deshton (p.sh. DB s'eshte gati), kthehet 500 — keshtu Meta e ridergon
+   * webhook-un me vone dhe mesazhi s'humbet. Ridergimet e te njejtit mesazh injorohen
+   * falë dedupKey unik.
+   */
   @Post()
   @HttpCode(HttpStatus.OK)
   async receive(
@@ -61,61 +68,39 @@ export class WhatsappWebhookController {
     @Body() payload: WhatsappWebhookPayload,
   ): Promise<{ success: true }> {
     this.signatureVerifier.verify(signature, req.rawBody);
-    this.process(payload).catch((err) =>
-      this.logger.error(`Gabim gjate procesimit te webhook-ut WhatsApp: ${err instanceof Error ? err.message : err}`),
-    );
+
+    const drafts = extractWhatsappMessages(payload);
+    if (drafts.length > 0) {
+      await this.inbox.enqueue(drafts);
+      this.inboxWorker.wake();
+    }
     return { success: true };
   }
+}
 
-  private async process(payload: WhatsappWebhookPayload): Promise<void> {
-    if (payload.object !== "whatsapp_business_account") return;
+export function extractWhatsappMessages(payload: WhatsappWebhookPayload): InboundMessageDraft[] {
+  if (payload?.object !== "whatsapp_business_account") return [];
 
-    for (const entry of payload.entry ?? []) {
-      for (const change of entry.changes ?? []) {
-        if (change.field !== "messages") continue;
+  const drafts: InboundMessageDraft[] = [];
+  for (const entry of payload.entry ?? []) {
+    for (const change of entry.changes ?? []) {
+      if (change.field !== "messages") continue;
 
-        const phoneNumberId = change.value?.metadata?.phone_number_id;
-        if (!phoneNumberId) continue;
+      const phoneNumberId = change.value?.metadata?.phone_number_id;
+      if (!phoneNumberId) continue;
 
-        for (const message of change.value?.messages ?? []) {
-          if (message.type !== "text" || !message.text?.body) continue;
-          await this.processMessage(phoneNumberId, message);
-        }
+      for (const message of change.value?.messages ?? []) {
+        if (message.type !== "text" || !message.text?.body || !message.id || !message.from) continue;
+        drafts.push({
+          channel: ChannelType.WHATSAPP,
+          dedupKey: `${ChannelType.WHATSAPP}:${message.id}`,
+          providerId: message.id,
+          receivingAccountId: phoneNumberId,
+          senderExternalId: message.from,
+          text: message.text.body,
+        });
       }
     }
   }
-
-  private async processMessage(phoneNumberId: string, message: WhatsappMessage): Promise<void> {
-    const acquired = await this.idempotencyService.tryAcquireProcessing(message.id);
-    if (!acquired) return;
-
-    try {
-      await this.idempotencyService.runWithHeartbeat(message.id, () =>
-        this.runInbound(phoneNumberId, message),
-      );
-      await this.idempotencyService.markProcessed(message.id);
-    } catch (err) {
-      this.logger.error(
-        `Perpunimi i mesazhit ${message.id} deshtoi: ${err instanceof Error ? err.message : err}`,
-      );
-
-      const limitReached = await this.idempotencyService.recordFailureAndCheckLimit(message.id);
-      if (limitReached) {
-        this.logger.error(`Mesazhi ${message.id} arriti limitin e deshtimeve — nuk riprovohet me.`);
-        await this.idempotencyService.markProcessed(message.id);
-      } else {
-        await this.idempotencyService.releaseOnFailure(message.id);
-      }
-    }
-  }
-
-  private async runInbound(phoneNumberId: string, message: WhatsappMessage): Promise<void> {
-    await this.handleInboundMessage.execute({
-      channel: ChannelType.WHATSAPP,
-      receivingAccountId: phoneNumberId,
-      senderExternalId: message.from,
-      text: message.text!.body,
-      providerId: message.id,
-    });
-  }
+  return drafts;
 }

@@ -1,5 +1,6 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { PrismaService } from "../../../../infrastructure/prisma/prisma.service";
+import { Prisma } from "../../../../generated/prisma-client";
 import { AppConfigService } from "../../../../config/config.service";
 import { SubscriptionFindRepository } from "../../domain/repositories/subscription-find.repository";
 import { SubscriptionWriteRepository } from "../../domain/repositories/subscription-write.repository";
@@ -38,15 +39,34 @@ export class HandlePaddleWebhookUseCase {
   ) {}
 
   async execute(payload: PaddleWebhookEventPayload): Promise<void> {
+    // 1) Shenoje event-in si "i marre". Nese ekziston (P2002), eshte dublikat -> anashkalohet.
     try {
       await this.prisma.paddleWebhookEvent.create({
         data: { id: payload.event_id, eventType: payload.event_type },
       });
     } catch (err) {
-      this.logger.log(`Event ${payload.event_id} tashme i perpunuar (idempotent skip).`);
-      return;
+      if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {
+        this.logger.log(`Event ${payload.event_id} tashme i perpunuar (idempotent skip).`);
+        return;
+      }
+      // Gabim tjeter (p.sh. DB s'pergjigjet): 500 -> Paddle e riprovon me vone.
+      throw err;
     }
 
+    // 2) Perpunoje. Nese deshton, fshi shenimin qe riprovimi i Paddle te mos anashkalohet.
+    try {
+      await this.process(payload);
+    } catch (err) {
+      await this.prisma.paddleWebhookEvent.delete({ where: { id: payload.event_id } }).catch((deleteErr) =>
+        this.logger.error(
+          `S'u fshi dot shenimi i event-it ${payload.event_id} pas deshtimit: ${deleteErr instanceof Error ? deleteErr.message : deleteErr}`,
+        ),
+      );
+      throw err;
+    }
+  }
+
+  private async process(payload: PaddleWebhookEventPayload): Promise<void> {
     if (payload.event_type === "transaction.completed" && payload.data.custom_data?.type === "topup") {
       await this.handleTopupCompleted(payload.data);
       return;

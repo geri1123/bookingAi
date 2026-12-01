@@ -32,9 +32,10 @@ export class BusinessActivationConsumer implements OnModuleInit {
         try {
           const payload = JSON.parse(message.value.toString()) as ActivationTriggerPayload;
           await this.activationChecker.checkAndActivate(payload.businessId);
-        } catch (err) {
+        }  catch (err) {
           const errMessage = err instanceof Error ? err.message : String(err);
           this.logger.error(`Failed to process activation trigger: ${errMessage}`);
+          throw err; // KafkaConsumerService e provon perseri (dhe ne fund e con ne DLQ)
         }
       },
     );

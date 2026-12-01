@@ -17,6 +17,13 @@ enum CommunicationChannel {
   INSTAGRAM
 }
 
+enum InboxStatus {
+  PENDING
+  PROCESSING
+  PROCESSED
+  FAILED
+}
+
 model Message {
   id         String               @id @default(uuid())
   businessId String               @map("business_id")
@@ -26,11 +33,46 @@ model Message {
   content    String
   direction  MessageDirection
   providerId String?              @map("provider_id")
+  // Lidhja me mesazhin e inbox-it qe e krijoi kete rresht. Per nje mesazh hyres ka
+  // te shumten 1 rresht INBOUND dhe 1 OUTBOUND (pergjigjja) — kjo e ben regjistrimin
+  // idempotent kur worker-i e riprovon te njejtin mesazh.
+  inboxMessageId String?          @map("inbox_message_id")
   createdAt  DateTime             @default(now()) @map("created_at")
 
+  @@unique([inboxMessageId, direction])
   @@index([businessId])
   @@index([phone])
   @@index([externalId])
   @@index([createdAt])
   @@map("messages")
+}
+
+// Inbox i qendrueshem per mesazhet qe vijne nga webhook-et e Meta-s.
+// Webhook-u vetem e ruan mesazhin ketu (me dedupKey unik) dhe i kthen 200 Meta-s;
+// InboxWorkerService e perpunon me pas, me riprovime dhe backoff.
+model InboundWebhookMessage {
+  id                 String               @id @default(uuid())
+  // Rendi i mberritjes (rritet me 1 per cdo mesazh). received_at s'mjafton: mesazhet qe vijne
+  // ne te njejtin webhook kane te njejten kohe, dhe duhet te perpunohen sipas rendit te tyre.
+  seq                BigInt               @default(autoincrement())
+  channel            CommunicationChannel
+  // Celesi i deduplikimit: "<kanali>:<id e mesazhit te Meta-s>" (wamid / mid).
+  dedupKey           String               @unique @map("dedup_key")
+  providerId         String?              @map("provider_id")
+  receivingAccountId String               @map("receiving_account_id")
+  senderExternalId   String               @map("sender_external_id")
+  text               String
+  status             InboxStatus          @default(PENDING)
+  attempts           Int                  @default(0)
+  nextAttemptAt      DateTime?            @map("next_attempt_at")
+  lockToken          String?              @map("lock_token")
+  lockedUntil        DateTime?            @map("locked_until")
+  lastError          String?              @map("last_error")
+  receivedAt         DateTime             @default(now()) @map("received_at")
+  processedAt        DateTime?            @map("processed_at")
+
+  @@index([status, nextAttemptAt])
+  @@index([receivedAt])
+  @@index([seq])
+  @@map("inbound_webhook_messages")
 }

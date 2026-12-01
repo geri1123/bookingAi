@@ -178,6 +178,7 @@ exports.Prisma.KafkaEventScalarFieldEnum = {
   status: 'status',
   retryCount: 'retryCount',
   createdAt: 'createdAt',
+  processingStartedAt: 'processingStartedAt',
   publishedAt: 'publishedAt'
 };
 

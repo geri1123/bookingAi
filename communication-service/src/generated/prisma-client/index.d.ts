@@ -18,6 +18,11 @@ export type PrismaPromise<T> = $Public.PrismaPromise<T>
  * 
  */
 export type Message = $Result.DefaultSelection<Prisma.$MessagePayload>
+/**
+ * Model InboundWebhookMessage
+ * 
+ */
+export type InboundWebhookMessage = $Result.DefaultSelection<Prisma.$InboundWebhookMessagePayload>
 
 /**
  * Enums
@@ -39,6 +44,16 @@ export const CommunicationChannel: {
 
 export type CommunicationChannel = (typeof CommunicationChannel)[keyof typeof CommunicationChannel]
 
+
+export const InboxStatus: {
+  PENDING: 'PENDING',
+  PROCESSING: 'PROCESSING',
+  PROCESSED: 'PROCESSED',
+  FAILED: 'FAILED'
+};
+
+export type InboxStatus = (typeof InboxStatus)[keyof typeof InboxStatus]
+
 }
 
 export type MessageDirection = $Enums.MessageDirection
@@ -48,6 +63,10 @@ export const MessageDirection: typeof $Enums.MessageDirection
 export type CommunicationChannel = $Enums.CommunicationChannel
 
 export const CommunicationChannel: typeof $Enums.CommunicationChannel
+
+export type InboxStatus = $Enums.InboxStatus
+
+export const InboxStatus: typeof $Enums.InboxStatus
 
 /**
  * ##  Prisma Client ʲˢ
@@ -179,6 +198,16 @@ export class PrismaClient<
     * ```
     */
   get message(): Prisma.MessageDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.inboundWebhookMessage`: Exposes CRUD operations for the **InboundWebhookMessage** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more InboundWebhookMessages
+    * const inboundWebhookMessages = await prisma.inboundWebhookMessage.findMany()
+    * ```
+    */
+  get inboundWebhookMessage(): Prisma.InboundWebhookMessageDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -613,7 +642,8 @@ export namespace Prisma {
 
 
   export const ModelName: {
-    Message: 'Message'
+    Message: 'Message',
+    InboundWebhookMessage: 'InboundWebhookMessage'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -629,7 +659,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "message"
+      modelProps: "message" | "inboundWebhookMessage"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -704,6 +734,80 @@ export namespace Prisma {
           count: {
             args: Prisma.MessageCountArgs<ExtArgs>
             result: $Utils.Optional<MessageCountAggregateOutputType> | number
+          }
+        }
+      }
+      InboundWebhookMessage: {
+        payload: Prisma.$InboundWebhookMessagePayload<ExtArgs>
+        fields: Prisma.InboundWebhookMessageFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.InboundWebhookMessageFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InboundWebhookMessagePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.InboundWebhookMessageFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InboundWebhookMessagePayload>
+          }
+          findFirst: {
+            args: Prisma.InboundWebhookMessageFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InboundWebhookMessagePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.InboundWebhookMessageFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InboundWebhookMessagePayload>
+          }
+          findMany: {
+            args: Prisma.InboundWebhookMessageFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InboundWebhookMessagePayload>[]
+          }
+          create: {
+            args: Prisma.InboundWebhookMessageCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InboundWebhookMessagePayload>
+          }
+          createMany: {
+            args: Prisma.InboundWebhookMessageCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.InboundWebhookMessageCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InboundWebhookMessagePayload>[]
+          }
+          delete: {
+            args: Prisma.InboundWebhookMessageDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InboundWebhookMessagePayload>
+          }
+          update: {
+            args: Prisma.InboundWebhookMessageUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InboundWebhookMessagePayload>
+          }
+          deleteMany: {
+            args: Prisma.InboundWebhookMessageDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.InboundWebhookMessageUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.InboundWebhookMessageUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InboundWebhookMessagePayload>[]
+          }
+          upsert: {
+            args: Prisma.InboundWebhookMessageUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InboundWebhookMessagePayload>
+          }
+          aggregate: {
+            args: Prisma.InboundWebhookMessageAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateInboundWebhookMessage>
+          }
+          groupBy: {
+            args: Prisma.InboundWebhookMessageGroupByArgs<ExtArgs>
+            result: $Utils.Optional<InboundWebhookMessageGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.InboundWebhookMessageCountArgs<ExtArgs>
+            result: $Utils.Optional<InboundWebhookMessageCountAggregateOutputType> | number
           }
         }
       }
@@ -816,6 +920,7 @@ export namespace Prisma {
   }
   export type GlobalOmitConfig = {
     message?: MessageOmit
+    inboundWebhookMessage?: InboundWebhookMessageOmit
   }
 
   /* Types for Logging */
@@ -915,6 +1020,7 @@ export namespace Prisma {
     content: string | null
     direction: $Enums.MessageDirection | null
     providerId: string | null
+    inboxMessageId: string | null
     createdAt: Date | null
   }
 
@@ -927,6 +1033,7 @@ export namespace Prisma {
     content: string | null
     direction: $Enums.MessageDirection | null
     providerId: string | null
+    inboxMessageId: string | null
     createdAt: Date | null
   }
 
@@ -939,6 +1046,7 @@ export namespace Prisma {
     content: number
     direction: number
     providerId: number
+    inboxMessageId: number
     createdAt: number
     _all: number
   }
@@ -953,6 +1061,7 @@ export namespace Prisma {
     content?: true
     direction?: true
     providerId?: true
+    inboxMessageId?: true
     createdAt?: true
   }
 
@@ -965,6 +1074,7 @@ export namespace Prisma {
     content?: true
     direction?: true
     providerId?: true
+    inboxMessageId?: true
     createdAt?: true
   }
 
@@ -977,6 +1087,7 @@ export namespace Prisma {
     content?: true
     direction?: true
     providerId?: true
+    inboxMessageId?: true
     createdAt?: true
     _all?: true
   }
@@ -1062,6 +1173,7 @@ export namespace Prisma {
     content: string
     direction: $Enums.MessageDirection
     providerId: string | null
+    inboxMessageId: string | null
     createdAt: Date
     _count: MessageCountAggregateOutputType | null
     _min: MessageMinAggregateOutputType | null
@@ -1091,6 +1203,7 @@ export namespace Prisma {
     content?: boolean
     direction?: boolean
     providerId?: boolean
+    inboxMessageId?: boolean
     createdAt?: boolean
   }, ExtArgs["result"]["message"]>
 
@@ -1103,6 +1216,7 @@ export namespace Prisma {
     content?: boolean
     direction?: boolean
     providerId?: boolean
+    inboxMessageId?: boolean
     createdAt?: boolean
   }, ExtArgs["result"]["message"]>
 
@@ -1115,6 +1229,7 @@ export namespace Prisma {
     content?: boolean
     direction?: boolean
     providerId?: boolean
+    inboxMessageId?: boolean
     createdAt?: boolean
   }, ExtArgs["result"]["message"]>
 
@@ -1127,10 +1242,11 @@ export namespace Prisma {
     content?: boolean
     direction?: boolean
     providerId?: boolean
+    inboxMessageId?: boolean
     createdAt?: boolean
   }
 
-  export type MessageOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "businessId" | "channel" | "phone" | "externalId" | "content" | "direction" | "providerId" | "createdAt", ExtArgs["result"]["message"]>
+  export type MessageOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "businessId" | "channel" | "phone" | "externalId" | "content" | "direction" | "providerId" | "inboxMessageId" | "createdAt", ExtArgs["result"]["message"]>
 
   export type $MessagePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "Message"
@@ -1144,6 +1260,7 @@ export namespace Prisma {
       content: string
       direction: $Enums.MessageDirection
       providerId: string | null
+      inboxMessageId: string | null
       createdAt: Date
     }, ExtArgs["result"]["message"]>
     composites: {}
@@ -1576,6 +1693,7 @@ export namespace Prisma {
     readonly content: FieldRef<"Message", 'String'>
     readonly direction: FieldRef<"Message", 'MessageDirection'>
     readonly providerId: FieldRef<"Message", 'String'>
+    readonly inboxMessageId: FieldRef<"Message", 'String'>
     readonly createdAt: FieldRef<"Message", 'DateTime'>
   }
     
@@ -1949,6 +2067,1187 @@ export namespace Prisma {
 
 
   /**
+   * Model InboundWebhookMessage
+   */
+
+  export type AggregateInboundWebhookMessage = {
+    _count: InboundWebhookMessageCountAggregateOutputType | null
+    _avg: InboundWebhookMessageAvgAggregateOutputType | null
+    _sum: InboundWebhookMessageSumAggregateOutputType | null
+    _min: InboundWebhookMessageMinAggregateOutputType | null
+    _max: InboundWebhookMessageMaxAggregateOutputType | null
+  }
+
+  export type InboundWebhookMessageAvgAggregateOutputType = {
+    seq: number | null
+    attempts: number | null
+  }
+
+  export type InboundWebhookMessageSumAggregateOutputType = {
+    seq: bigint | null
+    attempts: number | null
+  }
+
+  export type InboundWebhookMessageMinAggregateOutputType = {
+    id: string | null
+    seq: bigint | null
+    channel: $Enums.CommunicationChannel | null
+    dedupKey: string | null
+    providerId: string | null
+    receivingAccountId: string | null
+    senderExternalId: string | null
+    text: string | null
+    status: $Enums.InboxStatus | null
+    attempts: number | null
+    nextAttemptAt: Date | null
+    lockToken: string | null
+    lockedUntil: Date | null
+    lastError: string | null
+    receivedAt: Date | null
+    processedAt: Date | null
+  }
+
+  export type InboundWebhookMessageMaxAggregateOutputType = {
+    id: string | null
+    seq: bigint | null
+    channel: $Enums.CommunicationChannel | null
+    dedupKey: string | null
+    providerId: string | null
+    receivingAccountId: string | null
+    senderExternalId: string | null
+    text: string | null
+    status: $Enums.InboxStatus | null
+    attempts: number | null
+    nextAttemptAt: Date | null
+    lockToken: string | null
+    lockedUntil: Date | null
+    lastError: string | null
+    receivedAt: Date | null
+    processedAt: Date | null
+  }
+
+  export type InboundWebhookMessageCountAggregateOutputType = {
+    id: number
+    seq: number
+    channel: number
+    dedupKey: number
+    providerId: number
+    receivingAccountId: number
+    senderExternalId: number
+    text: number
+    status: number
+    attempts: number
+    nextAttemptAt: number
+    lockToken: number
+    lockedUntil: number
+    lastError: number
+    receivedAt: number
+    processedAt: number
+    _all: number
+  }
+
+
+  export type InboundWebhookMessageAvgAggregateInputType = {
+    seq?: true
+    attempts?: true
+  }
+
+  export type InboundWebhookMessageSumAggregateInputType = {
+    seq?: true
+    attempts?: true
+  }
+
+  export type InboundWebhookMessageMinAggregateInputType = {
+    id?: true
+    seq?: true
+    channel?: true
+    dedupKey?: true
+    providerId?: true
+    receivingAccountId?: true
+    senderExternalId?: true
+    text?: true
+    status?: true
+    attempts?: true
+    nextAttemptAt?: true
+    lockToken?: true
+    lockedUntil?: true
+    lastError?: true
+    receivedAt?: true
+    processedAt?: true
+  }
+
+  export type InboundWebhookMessageMaxAggregateInputType = {
+    id?: true
+    seq?: true
+    channel?: true
+    dedupKey?: true
+    providerId?: true
+    receivingAccountId?: true
+    senderExternalId?: true
+    text?: true
+    status?: true
+    attempts?: true
+    nextAttemptAt?: true
+    lockToken?: true
+    lockedUntil?: true
+    lastError?: true
+    receivedAt?: true
+    processedAt?: true
+  }
+
+  export type InboundWebhookMessageCountAggregateInputType = {
+    id?: true
+    seq?: true
+    channel?: true
+    dedupKey?: true
+    providerId?: true
+    receivingAccountId?: true
+    senderExternalId?: true
+    text?: true
+    status?: true
+    attempts?: true
+    nextAttemptAt?: true
+    lockToken?: true
+    lockedUntil?: true
+    lastError?: true
+    receivedAt?: true
+    processedAt?: true
+    _all?: true
+  }
+
+  export type InboundWebhookMessageAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which InboundWebhookMessage to aggregate.
+     */
+    where?: InboundWebhookMessageWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of InboundWebhookMessages to fetch.
+     */
+    orderBy?: InboundWebhookMessageOrderByWithRelationInput | InboundWebhookMessageOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: InboundWebhookMessageWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` InboundWebhookMessages from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` InboundWebhookMessages.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned InboundWebhookMessages
+    **/
+    _count?: true | InboundWebhookMessageCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: InboundWebhookMessageAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: InboundWebhookMessageSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: InboundWebhookMessageMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: InboundWebhookMessageMaxAggregateInputType
+  }
+
+  export type GetInboundWebhookMessageAggregateType<T extends InboundWebhookMessageAggregateArgs> = {
+        [P in keyof T & keyof AggregateInboundWebhookMessage]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateInboundWebhookMessage[P]>
+      : GetScalarType<T[P], AggregateInboundWebhookMessage[P]>
+  }
+
+
+
+
+  export type InboundWebhookMessageGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: InboundWebhookMessageWhereInput
+    orderBy?: InboundWebhookMessageOrderByWithAggregationInput | InboundWebhookMessageOrderByWithAggregationInput[]
+    by: InboundWebhookMessageScalarFieldEnum[] | InboundWebhookMessageScalarFieldEnum
+    having?: InboundWebhookMessageScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: InboundWebhookMessageCountAggregateInputType | true
+    _avg?: InboundWebhookMessageAvgAggregateInputType
+    _sum?: InboundWebhookMessageSumAggregateInputType
+    _min?: InboundWebhookMessageMinAggregateInputType
+    _max?: InboundWebhookMessageMaxAggregateInputType
+  }
+
+  export type InboundWebhookMessageGroupByOutputType = {
+    id: string
+    seq: bigint
+    channel: $Enums.CommunicationChannel
+    dedupKey: string
+    providerId: string | null
+    receivingAccountId: string
+    senderExternalId: string
+    text: string
+    status: $Enums.InboxStatus
+    attempts: number
+    nextAttemptAt: Date | null
+    lockToken: string | null
+    lockedUntil: Date | null
+    lastError: string | null
+    receivedAt: Date
+    processedAt: Date | null
+    _count: InboundWebhookMessageCountAggregateOutputType | null
+    _avg: InboundWebhookMessageAvgAggregateOutputType | null
+    _sum: InboundWebhookMessageSumAggregateOutputType | null
+    _min: InboundWebhookMessageMinAggregateOutputType | null
+    _max: InboundWebhookMessageMaxAggregateOutputType | null
+  }
+
+  type GetInboundWebhookMessageGroupByPayload<T extends InboundWebhookMessageGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<InboundWebhookMessageGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof InboundWebhookMessageGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], InboundWebhookMessageGroupByOutputType[P]>
+            : GetScalarType<T[P], InboundWebhookMessageGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type InboundWebhookMessageSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    seq?: boolean
+    channel?: boolean
+    dedupKey?: boolean
+    providerId?: boolean
+    receivingAccountId?: boolean
+    senderExternalId?: boolean
+    text?: boolean
+    status?: boolean
+    attempts?: boolean
+    nextAttemptAt?: boolean
+    lockToken?: boolean
+    lockedUntil?: boolean
+    lastError?: boolean
+    receivedAt?: boolean
+    processedAt?: boolean
+  }, ExtArgs["result"]["inboundWebhookMessage"]>
+
+  export type InboundWebhookMessageSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    seq?: boolean
+    channel?: boolean
+    dedupKey?: boolean
+    providerId?: boolean
+    receivingAccountId?: boolean
+    senderExternalId?: boolean
+    text?: boolean
+    status?: boolean
+    attempts?: boolean
+    nextAttemptAt?: boolean
+    lockToken?: boolean
+    lockedUntil?: boolean
+    lastError?: boolean
+    receivedAt?: boolean
+    processedAt?: boolean
+  }, ExtArgs["result"]["inboundWebhookMessage"]>
+
+  export type InboundWebhookMessageSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    seq?: boolean
+    channel?: boolean
+    dedupKey?: boolean
+    providerId?: boolean
+    receivingAccountId?: boolean
+    senderExternalId?: boolean
+    text?: boolean
+    status?: boolean
+    attempts?: boolean
+    nextAttemptAt?: boolean
+    lockToken?: boolean
+    lockedUntil?: boolean
+    lastError?: boolean
+    receivedAt?: boolean
+    processedAt?: boolean
+  }, ExtArgs["result"]["inboundWebhookMessage"]>
+
+  export type InboundWebhookMessageSelectScalar = {
+    id?: boolean
+    seq?: boolean
+    channel?: boolean
+    dedupKey?: boolean
+    providerId?: boolean
+    receivingAccountId?: boolean
+    senderExternalId?: boolean
+    text?: boolean
+    status?: boolean
+    attempts?: boolean
+    nextAttemptAt?: boolean
+    lockToken?: boolean
+    lockedUntil?: boolean
+    lastError?: boolean
+    receivedAt?: boolean
+    processedAt?: boolean
+  }
+
+  export type InboundWebhookMessageOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "seq" | "channel" | "dedupKey" | "providerId" | "receivingAccountId" | "senderExternalId" | "text" | "status" | "attempts" | "nextAttemptAt" | "lockToken" | "lockedUntil" | "lastError" | "receivedAt" | "processedAt", ExtArgs["result"]["inboundWebhookMessage"]>
+
+  export type $InboundWebhookMessagePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "InboundWebhookMessage"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      seq: bigint
+      channel: $Enums.CommunicationChannel
+      dedupKey: string
+      providerId: string | null
+      receivingAccountId: string
+      senderExternalId: string
+      text: string
+      status: $Enums.InboxStatus
+      attempts: number
+      nextAttemptAt: Date | null
+      lockToken: string | null
+      lockedUntil: Date | null
+      lastError: string | null
+      receivedAt: Date
+      processedAt: Date | null
+    }, ExtArgs["result"]["inboundWebhookMessage"]>
+    composites: {}
+  }
+
+  type InboundWebhookMessageGetPayload<S extends boolean | null | undefined | InboundWebhookMessageDefaultArgs> = $Result.GetResult<Prisma.$InboundWebhookMessagePayload, S>
+
+  type InboundWebhookMessageCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<InboundWebhookMessageFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: InboundWebhookMessageCountAggregateInputType | true
+    }
+
+  export interface InboundWebhookMessageDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['InboundWebhookMessage'], meta: { name: 'InboundWebhookMessage' } }
+    /**
+     * Find zero or one InboundWebhookMessage that matches the filter.
+     * @param {InboundWebhookMessageFindUniqueArgs} args - Arguments to find a InboundWebhookMessage
+     * @example
+     * // Get one InboundWebhookMessage
+     * const inboundWebhookMessage = await prisma.inboundWebhookMessage.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends InboundWebhookMessageFindUniqueArgs>(args: SelectSubset<T, InboundWebhookMessageFindUniqueArgs<ExtArgs>>): Prisma__InboundWebhookMessageClient<$Result.GetResult<Prisma.$InboundWebhookMessagePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one InboundWebhookMessage that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {InboundWebhookMessageFindUniqueOrThrowArgs} args - Arguments to find a InboundWebhookMessage
+     * @example
+     * // Get one InboundWebhookMessage
+     * const inboundWebhookMessage = await prisma.inboundWebhookMessage.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends InboundWebhookMessageFindUniqueOrThrowArgs>(args: SelectSubset<T, InboundWebhookMessageFindUniqueOrThrowArgs<ExtArgs>>): Prisma__InboundWebhookMessageClient<$Result.GetResult<Prisma.$InboundWebhookMessagePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first InboundWebhookMessage that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {InboundWebhookMessageFindFirstArgs} args - Arguments to find a InboundWebhookMessage
+     * @example
+     * // Get one InboundWebhookMessage
+     * const inboundWebhookMessage = await prisma.inboundWebhookMessage.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends InboundWebhookMessageFindFirstArgs>(args?: SelectSubset<T, InboundWebhookMessageFindFirstArgs<ExtArgs>>): Prisma__InboundWebhookMessageClient<$Result.GetResult<Prisma.$InboundWebhookMessagePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first InboundWebhookMessage that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {InboundWebhookMessageFindFirstOrThrowArgs} args - Arguments to find a InboundWebhookMessage
+     * @example
+     * // Get one InboundWebhookMessage
+     * const inboundWebhookMessage = await prisma.inboundWebhookMessage.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends InboundWebhookMessageFindFirstOrThrowArgs>(args?: SelectSubset<T, InboundWebhookMessageFindFirstOrThrowArgs<ExtArgs>>): Prisma__InboundWebhookMessageClient<$Result.GetResult<Prisma.$InboundWebhookMessagePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more InboundWebhookMessages that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {InboundWebhookMessageFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all InboundWebhookMessages
+     * const inboundWebhookMessages = await prisma.inboundWebhookMessage.findMany()
+     * 
+     * // Get first 10 InboundWebhookMessages
+     * const inboundWebhookMessages = await prisma.inboundWebhookMessage.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const inboundWebhookMessageWithIdOnly = await prisma.inboundWebhookMessage.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends InboundWebhookMessageFindManyArgs>(args?: SelectSubset<T, InboundWebhookMessageFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$InboundWebhookMessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a InboundWebhookMessage.
+     * @param {InboundWebhookMessageCreateArgs} args - Arguments to create a InboundWebhookMessage.
+     * @example
+     * // Create one InboundWebhookMessage
+     * const InboundWebhookMessage = await prisma.inboundWebhookMessage.create({
+     *   data: {
+     *     // ... data to create a InboundWebhookMessage
+     *   }
+     * })
+     * 
+     */
+    create<T extends InboundWebhookMessageCreateArgs>(args: SelectSubset<T, InboundWebhookMessageCreateArgs<ExtArgs>>): Prisma__InboundWebhookMessageClient<$Result.GetResult<Prisma.$InboundWebhookMessagePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many InboundWebhookMessages.
+     * @param {InboundWebhookMessageCreateManyArgs} args - Arguments to create many InboundWebhookMessages.
+     * @example
+     * // Create many InboundWebhookMessages
+     * const inboundWebhookMessage = await prisma.inboundWebhookMessage.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends InboundWebhookMessageCreateManyArgs>(args?: SelectSubset<T, InboundWebhookMessageCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many InboundWebhookMessages and returns the data saved in the database.
+     * @param {InboundWebhookMessageCreateManyAndReturnArgs} args - Arguments to create many InboundWebhookMessages.
+     * @example
+     * // Create many InboundWebhookMessages
+     * const inboundWebhookMessage = await prisma.inboundWebhookMessage.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many InboundWebhookMessages and only return the `id`
+     * const inboundWebhookMessageWithIdOnly = await prisma.inboundWebhookMessage.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends InboundWebhookMessageCreateManyAndReturnArgs>(args?: SelectSubset<T, InboundWebhookMessageCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$InboundWebhookMessagePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a InboundWebhookMessage.
+     * @param {InboundWebhookMessageDeleteArgs} args - Arguments to delete one InboundWebhookMessage.
+     * @example
+     * // Delete one InboundWebhookMessage
+     * const InboundWebhookMessage = await prisma.inboundWebhookMessage.delete({
+     *   where: {
+     *     // ... filter to delete one InboundWebhookMessage
+     *   }
+     * })
+     * 
+     */
+    delete<T extends InboundWebhookMessageDeleteArgs>(args: SelectSubset<T, InboundWebhookMessageDeleteArgs<ExtArgs>>): Prisma__InboundWebhookMessageClient<$Result.GetResult<Prisma.$InboundWebhookMessagePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one InboundWebhookMessage.
+     * @param {InboundWebhookMessageUpdateArgs} args - Arguments to update one InboundWebhookMessage.
+     * @example
+     * // Update one InboundWebhookMessage
+     * const inboundWebhookMessage = await prisma.inboundWebhookMessage.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends InboundWebhookMessageUpdateArgs>(args: SelectSubset<T, InboundWebhookMessageUpdateArgs<ExtArgs>>): Prisma__InboundWebhookMessageClient<$Result.GetResult<Prisma.$InboundWebhookMessagePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more InboundWebhookMessages.
+     * @param {InboundWebhookMessageDeleteManyArgs} args - Arguments to filter InboundWebhookMessages to delete.
+     * @example
+     * // Delete a few InboundWebhookMessages
+     * const { count } = await prisma.inboundWebhookMessage.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends InboundWebhookMessageDeleteManyArgs>(args?: SelectSubset<T, InboundWebhookMessageDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more InboundWebhookMessages.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {InboundWebhookMessageUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many InboundWebhookMessages
+     * const inboundWebhookMessage = await prisma.inboundWebhookMessage.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends InboundWebhookMessageUpdateManyArgs>(args: SelectSubset<T, InboundWebhookMessageUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more InboundWebhookMessages and returns the data updated in the database.
+     * @param {InboundWebhookMessageUpdateManyAndReturnArgs} args - Arguments to update many InboundWebhookMessages.
+     * @example
+     * // Update many InboundWebhookMessages
+     * const inboundWebhookMessage = await prisma.inboundWebhookMessage.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more InboundWebhookMessages and only return the `id`
+     * const inboundWebhookMessageWithIdOnly = await prisma.inboundWebhookMessage.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends InboundWebhookMessageUpdateManyAndReturnArgs>(args: SelectSubset<T, InboundWebhookMessageUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$InboundWebhookMessagePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one InboundWebhookMessage.
+     * @param {InboundWebhookMessageUpsertArgs} args - Arguments to update or create a InboundWebhookMessage.
+     * @example
+     * // Update or create a InboundWebhookMessage
+     * const inboundWebhookMessage = await prisma.inboundWebhookMessage.upsert({
+     *   create: {
+     *     // ... data to create a InboundWebhookMessage
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the InboundWebhookMessage we want to update
+     *   }
+     * })
+     */
+    upsert<T extends InboundWebhookMessageUpsertArgs>(args: SelectSubset<T, InboundWebhookMessageUpsertArgs<ExtArgs>>): Prisma__InboundWebhookMessageClient<$Result.GetResult<Prisma.$InboundWebhookMessagePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of InboundWebhookMessages.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {InboundWebhookMessageCountArgs} args - Arguments to filter InboundWebhookMessages to count.
+     * @example
+     * // Count the number of InboundWebhookMessages
+     * const count = await prisma.inboundWebhookMessage.count({
+     *   where: {
+     *     // ... the filter for the InboundWebhookMessages we want to count
+     *   }
+     * })
+    **/
+    count<T extends InboundWebhookMessageCountArgs>(
+      args?: Subset<T, InboundWebhookMessageCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], InboundWebhookMessageCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a InboundWebhookMessage.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {InboundWebhookMessageAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends InboundWebhookMessageAggregateArgs>(args: Subset<T, InboundWebhookMessageAggregateArgs>): Prisma.PrismaPromise<GetInboundWebhookMessageAggregateType<T>>
+
+    /**
+     * Group by InboundWebhookMessage.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {InboundWebhookMessageGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends InboundWebhookMessageGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: InboundWebhookMessageGroupByArgs['orderBy'] }
+        : { orderBy?: InboundWebhookMessageGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, InboundWebhookMessageGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetInboundWebhookMessageGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the InboundWebhookMessage model
+   */
+  readonly fields: InboundWebhookMessageFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for InboundWebhookMessage.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__InboundWebhookMessageClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the InboundWebhookMessage model
+   */
+  interface InboundWebhookMessageFieldRefs {
+    readonly id: FieldRef<"InboundWebhookMessage", 'String'>
+    readonly seq: FieldRef<"InboundWebhookMessage", 'BigInt'>
+    readonly channel: FieldRef<"InboundWebhookMessage", 'CommunicationChannel'>
+    readonly dedupKey: FieldRef<"InboundWebhookMessage", 'String'>
+    readonly providerId: FieldRef<"InboundWebhookMessage", 'String'>
+    readonly receivingAccountId: FieldRef<"InboundWebhookMessage", 'String'>
+    readonly senderExternalId: FieldRef<"InboundWebhookMessage", 'String'>
+    readonly text: FieldRef<"InboundWebhookMessage", 'String'>
+    readonly status: FieldRef<"InboundWebhookMessage", 'InboxStatus'>
+    readonly attempts: FieldRef<"InboundWebhookMessage", 'Int'>
+    readonly nextAttemptAt: FieldRef<"InboundWebhookMessage", 'DateTime'>
+    readonly lockToken: FieldRef<"InboundWebhookMessage", 'String'>
+    readonly lockedUntil: FieldRef<"InboundWebhookMessage", 'DateTime'>
+    readonly lastError: FieldRef<"InboundWebhookMessage", 'String'>
+    readonly receivedAt: FieldRef<"InboundWebhookMessage", 'DateTime'>
+    readonly processedAt: FieldRef<"InboundWebhookMessage", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * InboundWebhookMessage findUnique
+   */
+  export type InboundWebhookMessageFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InboundWebhookMessage
+     */
+    select?: InboundWebhookMessageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the InboundWebhookMessage
+     */
+    omit?: InboundWebhookMessageOmit<ExtArgs> | null
+    /**
+     * Filter, which InboundWebhookMessage to fetch.
+     */
+    where: InboundWebhookMessageWhereUniqueInput
+  }
+
+  /**
+   * InboundWebhookMessage findUniqueOrThrow
+   */
+  export type InboundWebhookMessageFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InboundWebhookMessage
+     */
+    select?: InboundWebhookMessageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the InboundWebhookMessage
+     */
+    omit?: InboundWebhookMessageOmit<ExtArgs> | null
+    /**
+     * Filter, which InboundWebhookMessage to fetch.
+     */
+    where: InboundWebhookMessageWhereUniqueInput
+  }
+
+  /**
+   * InboundWebhookMessage findFirst
+   */
+  export type InboundWebhookMessageFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InboundWebhookMessage
+     */
+    select?: InboundWebhookMessageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the InboundWebhookMessage
+     */
+    omit?: InboundWebhookMessageOmit<ExtArgs> | null
+    /**
+     * Filter, which InboundWebhookMessage to fetch.
+     */
+    where?: InboundWebhookMessageWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of InboundWebhookMessages to fetch.
+     */
+    orderBy?: InboundWebhookMessageOrderByWithRelationInput | InboundWebhookMessageOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for InboundWebhookMessages.
+     */
+    cursor?: InboundWebhookMessageWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` InboundWebhookMessages from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` InboundWebhookMessages.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of InboundWebhookMessages.
+     */
+    distinct?: InboundWebhookMessageScalarFieldEnum | InboundWebhookMessageScalarFieldEnum[]
+  }
+
+  /**
+   * InboundWebhookMessage findFirstOrThrow
+   */
+  export type InboundWebhookMessageFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InboundWebhookMessage
+     */
+    select?: InboundWebhookMessageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the InboundWebhookMessage
+     */
+    omit?: InboundWebhookMessageOmit<ExtArgs> | null
+    /**
+     * Filter, which InboundWebhookMessage to fetch.
+     */
+    where?: InboundWebhookMessageWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of InboundWebhookMessages to fetch.
+     */
+    orderBy?: InboundWebhookMessageOrderByWithRelationInput | InboundWebhookMessageOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for InboundWebhookMessages.
+     */
+    cursor?: InboundWebhookMessageWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` InboundWebhookMessages from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` InboundWebhookMessages.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of InboundWebhookMessages.
+     */
+    distinct?: InboundWebhookMessageScalarFieldEnum | InboundWebhookMessageScalarFieldEnum[]
+  }
+
+  /**
+   * InboundWebhookMessage findMany
+   */
+  export type InboundWebhookMessageFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InboundWebhookMessage
+     */
+    select?: InboundWebhookMessageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the InboundWebhookMessage
+     */
+    omit?: InboundWebhookMessageOmit<ExtArgs> | null
+    /**
+     * Filter, which InboundWebhookMessages to fetch.
+     */
+    where?: InboundWebhookMessageWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of InboundWebhookMessages to fetch.
+     */
+    orderBy?: InboundWebhookMessageOrderByWithRelationInput | InboundWebhookMessageOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing InboundWebhookMessages.
+     */
+    cursor?: InboundWebhookMessageWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` InboundWebhookMessages from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` InboundWebhookMessages.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of InboundWebhookMessages.
+     */
+    distinct?: InboundWebhookMessageScalarFieldEnum | InboundWebhookMessageScalarFieldEnum[]
+  }
+
+  /**
+   * InboundWebhookMessage create
+   */
+  export type InboundWebhookMessageCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InboundWebhookMessage
+     */
+    select?: InboundWebhookMessageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the InboundWebhookMessage
+     */
+    omit?: InboundWebhookMessageOmit<ExtArgs> | null
+    /**
+     * The data needed to create a InboundWebhookMessage.
+     */
+    data: XOR<InboundWebhookMessageCreateInput, InboundWebhookMessageUncheckedCreateInput>
+  }
+
+  /**
+   * InboundWebhookMessage createMany
+   */
+  export type InboundWebhookMessageCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many InboundWebhookMessages.
+     */
+    data: InboundWebhookMessageCreateManyInput | InboundWebhookMessageCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * InboundWebhookMessage createManyAndReturn
+   */
+  export type InboundWebhookMessageCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InboundWebhookMessage
+     */
+    select?: InboundWebhookMessageSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the InboundWebhookMessage
+     */
+    omit?: InboundWebhookMessageOmit<ExtArgs> | null
+    /**
+     * The data used to create many InboundWebhookMessages.
+     */
+    data: InboundWebhookMessageCreateManyInput | InboundWebhookMessageCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * InboundWebhookMessage update
+   */
+  export type InboundWebhookMessageUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InboundWebhookMessage
+     */
+    select?: InboundWebhookMessageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the InboundWebhookMessage
+     */
+    omit?: InboundWebhookMessageOmit<ExtArgs> | null
+    /**
+     * The data needed to update a InboundWebhookMessage.
+     */
+    data: XOR<InboundWebhookMessageUpdateInput, InboundWebhookMessageUncheckedUpdateInput>
+    /**
+     * Choose, which InboundWebhookMessage to update.
+     */
+    where: InboundWebhookMessageWhereUniqueInput
+  }
+
+  /**
+   * InboundWebhookMessage updateMany
+   */
+  export type InboundWebhookMessageUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update InboundWebhookMessages.
+     */
+    data: XOR<InboundWebhookMessageUpdateManyMutationInput, InboundWebhookMessageUncheckedUpdateManyInput>
+    /**
+     * Filter which InboundWebhookMessages to update
+     */
+    where?: InboundWebhookMessageWhereInput
+    /**
+     * Limit how many InboundWebhookMessages to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * InboundWebhookMessage updateManyAndReturn
+   */
+  export type InboundWebhookMessageUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InboundWebhookMessage
+     */
+    select?: InboundWebhookMessageSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the InboundWebhookMessage
+     */
+    omit?: InboundWebhookMessageOmit<ExtArgs> | null
+    /**
+     * The data used to update InboundWebhookMessages.
+     */
+    data: XOR<InboundWebhookMessageUpdateManyMutationInput, InboundWebhookMessageUncheckedUpdateManyInput>
+    /**
+     * Filter which InboundWebhookMessages to update
+     */
+    where?: InboundWebhookMessageWhereInput
+    /**
+     * Limit how many InboundWebhookMessages to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * InboundWebhookMessage upsert
+   */
+  export type InboundWebhookMessageUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InboundWebhookMessage
+     */
+    select?: InboundWebhookMessageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the InboundWebhookMessage
+     */
+    omit?: InboundWebhookMessageOmit<ExtArgs> | null
+    /**
+     * The filter to search for the InboundWebhookMessage to update in case it exists.
+     */
+    where: InboundWebhookMessageWhereUniqueInput
+    /**
+     * In case the InboundWebhookMessage found by the `where` argument doesn't exist, create a new InboundWebhookMessage with this data.
+     */
+    create: XOR<InboundWebhookMessageCreateInput, InboundWebhookMessageUncheckedCreateInput>
+    /**
+     * In case the InboundWebhookMessage was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<InboundWebhookMessageUpdateInput, InboundWebhookMessageUncheckedUpdateInput>
+  }
+
+  /**
+   * InboundWebhookMessage delete
+   */
+  export type InboundWebhookMessageDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InboundWebhookMessage
+     */
+    select?: InboundWebhookMessageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the InboundWebhookMessage
+     */
+    omit?: InboundWebhookMessageOmit<ExtArgs> | null
+    /**
+     * Filter which InboundWebhookMessage to delete.
+     */
+    where: InboundWebhookMessageWhereUniqueInput
+  }
+
+  /**
+   * InboundWebhookMessage deleteMany
+   */
+  export type InboundWebhookMessageDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which InboundWebhookMessages to delete
+     */
+    where?: InboundWebhookMessageWhereInput
+    /**
+     * Limit how many InboundWebhookMessages to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * InboundWebhookMessage without action
+   */
+  export type InboundWebhookMessageDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InboundWebhookMessage
+     */
+    select?: InboundWebhookMessageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the InboundWebhookMessage
+     */
+    omit?: InboundWebhookMessageOmit<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -1971,10 +3270,33 @@ export namespace Prisma {
     content: 'content',
     direction: 'direction',
     providerId: 'providerId',
+    inboxMessageId: 'inboxMessageId',
     createdAt: 'createdAt'
   };
 
   export type MessageScalarFieldEnum = (typeof MessageScalarFieldEnum)[keyof typeof MessageScalarFieldEnum]
+
+
+  export const InboundWebhookMessageScalarFieldEnum: {
+    id: 'id',
+    seq: 'seq',
+    channel: 'channel',
+    dedupKey: 'dedupKey',
+    providerId: 'providerId',
+    receivingAccountId: 'receivingAccountId',
+    senderExternalId: 'senderExternalId',
+    text: 'text',
+    status: 'status',
+    attempts: 'attempts',
+    nextAttemptAt: 'nextAttemptAt',
+    lockToken: 'lockToken',
+    lockedUntil: 'lockedUntil',
+    lastError: 'lastError',
+    receivedAt: 'receivedAt',
+    processedAt: 'processedAt'
+  };
+
+  export type InboundWebhookMessageScalarFieldEnum = (typeof InboundWebhookMessageScalarFieldEnum)[keyof typeof InboundWebhookMessageScalarFieldEnum]
 
 
   export const SortOrder: {
@@ -2063,6 +3385,34 @@ export namespace Prisma {
 
 
   /**
+   * Reference to a field of type 'BigInt'
+   */
+  export type BigIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BigInt'>
+    
+
+
+  /**
+   * Reference to a field of type 'BigInt[]'
+   */
+  export type ListBigIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BigInt[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'InboxStatus'
+   */
+  export type EnumInboxStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'InboxStatus'>
+    
+
+
+  /**
+   * Reference to a field of type 'InboxStatus[]'
+   */
+  export type ListEnumInboxStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'InboxStatus[]'>
+    
+
+
+  /**
    * Reference to a field of type 'Int'
    */
   export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
@@ -2073,6 +3423,20 @@ export namespace Prisma {
    * Reference to a field of type 'Int[]'
    */
   export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'Float'
+   */
+  export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
+    
+
+
+  /**
+   * Reference to a field of type 'Float[]'
+   */
+  export type ListFloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float[]'>
     
   /**
    * Deep Input Types
@@ -2091,6 +3455,7 @@ export namespace Prisma {
     content?: StringFilter<"Message"> | string
     direction?: EnumMessageDirectionFilter<"Message"> | $Enums.MessageDirection
     providerId?: StringNullableFilter<"Message"> | string | null
+    inboxMessageId?: StringNullableFilter<"Message"> | string | null
     createdAt?: DateTimeFilter<"Message"> | Date | string
   }
 
@@ -2103,11 +3468,13 @@ export namespace Prisma {
     content?: SortOrder
     direction?: SortOrder
     providerId?: SortOrderInput | SortOrder
+    inboxMessageId?: SortOrderInput | SortOrder
     createdAt?: SortOrder
   }
 
   export type MessageWhereUniqueInput = Prisma.AtLeast<{
     id?: string
+    inboxMessageId_direction?: MessageInboxMessageIdDirectionCompoundUniqueInput
     AND?: MessageWhereInput | MessageWhereInput[]
     OR?: MessageWhereInput[]
     NOT?: MessageWhereInput | MessageWhereInput[]
@@ -2118,8 +3485,9 @@ export namespace Prisma {
     content?: StringFilter<"Message"> | string
     direction?: EnumMessageDirectionFilter<"Message"> | $Enums.MessageDirection
     providerId?: StringNullableFilter<"Message"> | string | null
+    inboxMessageId?: StringNullableFilter<"Message"> | string | null
     createdAt?: DateTimeFilter<"Message"> | Date | string
-  }, "id">
+  }, "id" | "inboxMessageId_direction">
 
   export type MessageOrderByWithAggregationInput = {
     id?: SortOrder
@@ -2130,6 +3498,7 @@ export namespace Prisma {
     content?: SortOrder
     direction?: SortOrder
     providerId?: SortOrderInput | SortOrder
+    inboxMessageId?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     _count?: MessageCountOrderByAggregateInput
     _max?: MessageMaxOrderByAggregateInput
@@ -2148,7 +3517,117 @@ export namespace Prisma {
     content?: StringWithAggregatesFilter<"Message"> | string
     direction?: EnumMessageDirectionWithAggregatesFilter<"Message"> | $Enums.MessageDirection
     providerId?: StringNullableWithAggregatesFilter<"Message"> | string | null
+    inboxMessageId?: StringNullableWithAggregatesFilter<"Message"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"Message"> | Date | string
+  }
+
+  export type InboundWebhookMessageWhereInput = {
+    AND?: InboundWebhookMessageWhereInput | InboundWebhookMessageWhereInput[]
+    OR?: InboundWebhookMessageWhereInput[]
+    NOT?: InboundWebhookMessageWhereInput | InboundWebhookMessageWhereInput[]
+    id?: StringFilter<"InboundWebhookMessage"> | string
+    seq?: BigIntFilter<"InboundWebhookMessage"> | bigint | number
+    channel?: EnumCommunicationChannelFilter<"InboundWebhookMessage"> | $Enums.CommunicationChannel
+    dedupKey?: StringFilter<"InboundWebhookMessage"> | string
+    providerId?: StringNullableFilter<"InboundWebhookMessage"> | string | null
+    receivingAccountId?: StringFilter<"InboundWebhookMessage"> | string
+    senderExternalId?: StringFilter<"InboundWebhookMessage"> | string
+    text?: StringFilter<"InboundWebhookMessage"> | string
+    status?: EnumInboxStatusFilter<"InboundWebhookMessage"> | $Enums.InboxStatus
+    attempts?: IntFilter<"InboundWebhookMessage"> | number
+    nextAttemptAt?: DateTimeNullableFilter<"InboundWebhookMessage"> | Date | string | null
+    lockToken?: StringNullableFilter<"InboundWebhookMessage"> | string | null
+    lockedUntil?: DateTimeNullableFilter<"InboundWebhookMessage"> | Date | string | null
+    lastError?: StringNullableFilter<"InboundWebhookMessage"> | string | null
+    receivedAt?: DateTimeFilter<"InboundWebhookMessage"> | Date | string
+    processedAt?: DateTimeNullableFilter<"InboundWebhookMessage"> | Date | string | null
+  }
+
+  export type InboundWebhookMessageOrderByWithRelationInput = {
+    id?: SortOrder
+    seq?: SortOrder
+    channel?: SortOrder
+    dedupKey?: SortOrder
+    providerId?: SortOrderInput | SortOrder
+    receivingAccountId?: SortOrder
+    senderExternalId?: SortOrder
+    text?: SortOrder
+    status?: SortOrder
+    attempts?: SortOrder
+    nextAttemptAt?: SortOrderInput | SortOrder
+    lockToken?: SortOrderInput | SortOrder
+    lockedUntil?: SortOrderInput | SortOrder
+    lastError?: SortOrderInput | SortOrder
+    receivedAt?: SortOrder
+    processedAt?: SortOrderInput | SortOrder
+  }
+
+  export type InboundWebhookMessageWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    dedupKey?: string
+    AND?: InboundWebhookMessageWhereInput | InboundWebhookMessageWhereInput[]
+    OR?: InboundWebhookMessageWhereInput[]
+    NOT?: InboundWebhookMessageWhereInput | InboundWebhookMessageWhereInput[]
+    seq?: BigIntFilter<"InboundWebhookMessage"> | bigint | number
+    channel?: EnumCommunicationChannelFilter<"InboundWebhookMessage"> | $Enums.CommunicationChannel
+    providerId?: StringNullableFilter<"InboundWebhookMessage"> | string | null
+    receivingAccountId?: StringFilter<"InboundWebhookMessage"> | string
+    senderExternalId?: StringFilter<"InboundWebhookMessage"> | string
+    text?: StringFilter<"InboundWebhookMessage"> | string
+    status?: EnumInboxStatusFilter<"InboundWebhookMessage"> | $Enums.InboxStatus
+    attempts?: IntFilter<"InboundWebhookMessage"> | number
+    nextAttemptAt?: DateTimeNullableFilter<"InboundWebhookMessage"> | Date | string | null
+    lockToken?: StringNullableFilter<"InboundWebhookMessage"> | string | null
+    lockedUntil?: DateTimeNullableFilter<"InboundWebhookMessage"> | Date | string | null
+    lastError?: StringNullableFilter<"InboundWebhookMessage"> | string | null
+    receivedAt?: DateTimeFilter<"InboundWebhookMessage"> | Date | string
+    processedAt?: DateTimeNullableFilter<"InboundWebhookMessage"> | Date | string | null
+  }, "id" | "dedupKey">
+
+  export type InboundWebhookMessageOrderByWithAggregationInput = {
+    id?: SortOrder
+    seq?: SortOrder
+    channel?: SortOrder
+    dedupKey?: SortOrder
+    providerId?: SortOrderInput | SortOrder
+    receivingAccountId?: SortOrder
+    senderExternalId?: SortOrder
+    text?: SortOrder
+    status?: SortOrder
+    attempts?: SortOrder
+    nextAttemptAt?: SortOrderInput | SortOrder
+    lockToken?: SortOrderInput | SortOrder
+    lockedUntil?: SortOrderInput | SortOrder
+    lastError?: SortOrderInput | SortOrder
+    receivedAt?: SortOrder
+    processedAt?: SortOrderInput | SortOrder
+    _count?: InboundWebhookMessageCountOrderByAggregateInput
+    _avg?: InboundWebhookMessageAvgOrderByAggregateInput
+    _max?: InboundWebhookMessageMaxOrderByAggregateInput
+    _min?: InboundWebhookMessageMinOrderByAggregateInput
+    _sum?: InboundWebhookMessageSumOrderByAggregateInput
+  }
+
+  export type InboundWebhookMessageScalarWhereWithAggregatesInput = {
+    AND?: InboundWebhookMessageScalarWhereWithAggregatesInput | InboundWebhookMessageScalarWhereWithAggregatesInput[]
+    OR?: InboundWebhookMessageScalarWhereWithAggregatesInput[]
+    NOT?: InboundWebhookMessageScalarWhereWithAggregatesInput | InboundWebhookMessageScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"InboundWebhookMessage"> | string
+    seq?: BigIntWithAggregatesFilter<"InboundWebhookMessage"> | bigint | number
+    channel?: EnumCommunicationChannelWithAggregatesFilter<"InboundWebhookMessage"> | $Enums.CommunicationChannel
+    dedupKey?: StringWithAggregatesFilter<"InboundWebhookMessage"> | string
+    providerId?: StringNullableWithAggregatesFilter<"InboundWebhookMessage"> | string | null
+    receivingAccountId?: StringWithAggregatesFilter<"InboundWebhookMessage"> | string
+    senderExternalId?: StringWithAggregatesFilter<"InboundWebhookMessage"> | string
+    text?: StringWithAggregatesFilter<"InboundWebhookMessage"> | string
+    status?: EnumInboxStatusWithAggregatesFilter<"InboundWebhookMessage"> | $Enums.InboxStatus
+    attempts?: IntWithAggregatesFilter<"InboundWebhookMessage"> | number
+    nextAttemptAt?: DateTimeNullableWithAggregatesFilter<"InboundWebhookMessage"> | Date | string | null
+    lockToken?: StringNullableWithAggregatesFilter<"InboundWebhookMessage"> | string | null
+    lockedUntil?: DateTimeNullableWithAggregatesFilter<"InboundWebhookMessage"> | Date | string | null
+    lastError?: StringNullableWithAggregatesFilter<"InboundWebhookMessage"> | string | null
+    receivedAt?: DateTimeWithAggregatesFilter<"InboundWebhookMessage"> | Date | string
+    processedAt?: DateTimeNullableWithAggregatesFilter<"InboundWebhookMessage"> | Date | string | null
   }
 
   export type MessageCreateInput = {
@@ -2160,6 +3639,7 @@ export namespace Prisma {
     content: string
     direction: $Enums.MessageDirection
     providerId?: string | null
+    inboxMessageId?: string | null
     createdAt?: Date | string
   }
 
@@ -2172,6 +3652,7 @@ export namespace Prisma {
     content: string
     direction: $Enums.MessageDirection
     providerId?: string | null
+    inboxMessageId?: string | null
     createdAt?: Date | string
   }
 
@@ -2184,6 +3665,7 @@ export namespace Prisma {
     content?: StringFieldUpdateOperationsInput | string
     direction?: EnumMessageDirectionFieldUpdateOperationsInput | $Enums.MessageDirection
     providerId?: NullableStringFieldUpdateOperationsInput | string | null
+    inboxMessageId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -2196,6 +3678,7 @@ export namespace Prisma {
     content?: StringFieldUpdateOperationsInput | string
     direction?: EnumMessageDirectionFieldUpdateOperationsInput | $Enums.MessageDirection
     providerId?: NullableStringFieldUpdateOperationsInput | string | null
+    inboxMessageId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -2208,6 +3691,7 @@ export namespace Prisma {
     content: string
     direction: $Enums.MessageDirection
     providerId?: string | null
+    inboxMessageId?: string | null
     createdAt?: Date | string
   }
 
@@ -2220,6 +3704,7 @@ export namespace Prisma {
     content?: StringFieldUpdateOperationsInput | string
     direction?: EnumMessageDirectionFieldUpdateOperationsInput | $Enums.MessageDirection
     providerId?: NullableStringFieldUpdateOperationsInput | string | null
+    inboxMessageId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -2232,7 +3717,141 @@ export namespace Prisma {
     content?: StringFieldUpdateOperationsInput | string
     direction?: EnumMessageDirectionFieldUpdateOperationsInput | $Enums.MessageDirection
     providerId?: NullableStringFieldUpdateOperationsInput | string | null
+    inboxMessageId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type InboundWebhookMessageCreateInput = {
+    id?: string
+    seq?: bigint | number
+    channel: $Enums.CommunicationChannel
+    dedupKey: string
+    providerId?: string | null
+    receivingAccountId: string
+    senderExternalId: string
+    text: string
+    status?: $Enums.InboxStatus
+    attempts?: number
+    nextAttemptAt?: Date | string | null
+    lockToken?: string | null
+    lockedUntil?: Date | string | null
+    lastError?: string | null
+    receivedAt?: Date | string
+    processedAt?: Date | string | null
+  }
+
+  export type InboundWebhookMessageUncheckedCreateInput = {
+    id?: string
+    seq?: bigint | number
+    channel: $Enums.CommunicationChannel
+    dedupKey: string
+    providerId?: string | null
+    receivingAccountId: string
+    senderExternalId: string
+    text: string
+    status?: $Enums.InboxStatus
+    attempts?: number
+    nextAttemptAt?: Date | string | null
+    lockToken?: string | null
+    lockedUntil?: Date | string | null
+    lastError?: string | null
+    receivedAt?: Date | string
+    processedAt?: Date | string | null
+  }
+
+  export type InboundWebhookMessageUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    seq?: BigIntFieldUpdateOperationsInput | bigint | number
+    channel?: EnumCommunicationChannelFieldUpdateOperationsInput | $Enums.CommunicationChannel
+    dedupKey?: StringFieldUpdateOperationsInput | string
+    providerId?: NullableStringFieldUpdateOperationsInput | string | null
+    receivingAccountId?: StringFieldUpdateOperationsInput | string
+    senderExternalId?: StringFieldUpdateOperationsInput | string
+    text?: StringFieldUpdateOperationsInput | string
+    status?: EnumInboxStatusFieldUpdateOperationsInput | $Enums.InboxStatus
+    attempts?: IntFieldUpdateOperationsInput | number
+    nextAttemptAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lockToken?: NullableStringFieldUpdateOperationsInput | string | null
+    lockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastError?: NullableStringFieldUpdateOperationsInput | string | null
+    receivedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    processedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type InboundWebhookMessageUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    seq?: BigIntFieldUpdateOperationsInput | bigint | number
+    channel?: EnumCommunicationChannelFieldUpdateOperationsInput | $Enums.CommunicationChannel
+    dedupKey?: StringFieldUpdateOperationsInput | string
+    providerId?: NullableStringFieldUpdateOperationsInput | string | null
+    receivingAccountId?: StringFieldUpdateOperationsInput | string
+    senderExternalId?: StringFieldUpdateOperationsInput | string
+    text?: StringFieldUpdateOperationsInput | string
+    status?: EnumInboxStatusFieldUpdateOperationsInput | $Enums.InboxStatus
+    attempts?: IntFieldUpdateOperationsInput | number
+    nextAttemptAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lockToken?: NullableStringFieldUpdateOperationsInput | string | null
+    lockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastError?: NullableStringFieldUpdateOperationsInput | string | null
+    receivedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    processedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type InboundWebhookMessageCreateManyInput = {
+    id?: string
+    seq?: bigint | number
+    channel: $Enums.CommunicationChannel
+    dedupKey: string
+    providerId?: string | null
+    receivingAccountId: string
+    senderExternalId: string
+    text: string
+    status?: $Enums.InboxStatus
+    attempts?: number
+    nextAttemptAt?: Date | string | null
+    lockToken?: string | null
+    lockedUntil?: Date | string | null
+    lastError?: string | null
+    receivedAt?: Date | string
+    processedAt?: Date | string | null
+  }
+
+  export type InboundWebhookMessageUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    seq?: BigIntFieldUpdateOperationsInput | bigint | number
+    channel?: EnumCommunicationChannelFieldUpdateOperationsInput | $Enums.CommunicationChannel
+    dedupKey?: StringFieldUpdateOperationsInput | string
+    providerId?: NullableStringFieldUpdateOperationsInput | string | null
+    receivingAccountId?: StringFieldUpdateOperationsInput | string
+    senderExternalId?: StringFieldUpdateOperationsInput | string
+    text?: StringFieldUpdateOperationsInput | string
+    status?: EnumInboxStatusFieldUpdateOperationsInput | $Enums.InboxStatus
+    attempts?: IntFieldUpdateOperationsInput | number
+    nextAttemptAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lockToken?: NullableStringFieldUpdateOperationsInput | string | null
+    lockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastError?: NullableStringFieldUpdateOperationsInput | string | null
+    receivedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    processedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type InboundWebhookMessageUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    seq?: BigIntFieldUpdateOperationsInput | bigint | number
+    channel?: EnumCommunicationChannelFieldUpdateOperationsInput | $Enums.CommunicationChannel
+    dedupKey?: StringFieldUpdateOperationsInput | string
+    providerId?: NullableStringFieldUpdateOperationsInput | string | null
+    receivingAccountId?: StringFieldUpdateOperationsInput | string
+    senderExternalId?: StringFieldUpdateOperationsInput | string
+    text?: StringFieldUpdateOperationsInput | string
+    status?: EnumInboxStatusFieldUpdateOperationsInput | $Enums.InboxStatus
+    attempts?: IntFieldUpdateOperationsInput | number
+    nextAttemptAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lockToken?: NullableStringFieldUpdateOperationsInput | string | null
+    lockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastError?: NullableStringFieldUpdateOperationsInput | string | null
+    receivedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    processedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type StringFilter<$PrismaModel = never> = {
@@ -2295,6 +3914,11 @@ export namespace Prisma {
     nulls?: NullsOrder
   }
 
+  export type MessageInboxMessageIdDirectionCompoundUniqueInput = {
+    inboxMessageId: string
+    direction: $Enums.MessageDirection
+  }
+
   export type MessageCountOrderByAggregateInput = {
     id?: SortOrder
     businessId?: SortOrder
@@ -2304,6 +3928,7 @@ export namespace Prisma {
     content?: SortOrder
     direction?: SortOrder
     providerId?: SortOrder
+    inboxMessageId?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -2316,6 +3941,7 @@ export namespace Prisma {
     content?: SortOrder
     direction?: SortOrder
     providerId?: SortOrder
+    inboxMessageId?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -2328,6 +3954,7 @@ export namespace Prisma {
     content?: SortOrder
     direction?: SortOrder
     providerId?: SortOrder
+    inboxMessageId?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -2401,6 +4028,169 @@ export namespace Prisma {
     _max?: NestedDateTimeFilter<$PrismaModel>
   }
 
+  export type BigIntFilter<$PrismaModel = never> = {
+    equals?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    in?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel>
+    notIn?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel>
+    lt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    lte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    gt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    gte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    not?: NestedBigIntFilter<$PrismaModel> | bigint | number
+  }
+
+  export type EnumInboxStatusFilter<$PrismaModel = never> = {
+    equals?: $Enums.InboxStatus | EnumInboxStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.InboxStatus[] | ListEnumInboxStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.InboxStatus[] | ListEnumInboxStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumInboxStatusFilter<$PrismaModel> | $Enums.InboxStatus
+  }
+
+  export type IntFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel>
+    in?: number[] | ListIntFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntFilter<$PrismaModel> | number
+  }
+
+  export type DateTimeNullableFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
+  }
+
+  export type InboundWebhookMessageCountOrderByAggregateInput = {
+    id?: SortOrder
+    seq?: SortOrder
+    channel?: SortOrder
+    dedupKey?: SortOrder
+    providerId?: SortOrder
+    receivingAccountId?: SortOrder
+    senderExternalId?: SortOrder
+    text?: SortOrder
+    status?: SortOrder
+    attempts?: SortOrder
+    nextAttemptAt?: SortOrder
+    lockToken?: SortOrder
+    lockedUntil?: SortOrder
+    lastError?: SortOrder
+    receivedAt?: SortOrder
+    processedAt?: SortOrder
+  }
+
+  export type InboundWebhookMessageAvgOrderByAggregateInput = {
+    seq?: SortOrder
+    attempts?: SortOrder
+  }
+
+  export type InboundWebhookMessageMaxOrderByAggregateInput = {
+    id?: SortOrder
+    seq?: SortOrder
+    channel?: SortOrder
+    dedupKey?: SortOrder
+    providerId?: SortOrder
+    receivingAccountId?: SortOrder
+    senderExternalId?: SortOrder
+    text?: SortOrder
+    status?: SortOrder
+    attempts?: SortOrder
+    nextAttemptAt?: SortOrder
+    lockToken?: SortOrder
+    lockedUntil?: SortOrder
+    lastError?: SortOrder
+    receivedAt?: SortOrder
+    processedAt?: SortOrder
+  }
+
+  export type InboundWebhookMessageMinOrderByAggregateInput = {
+    id?: SortOrder
+    seq?: SortOrder
+    channel?: SortOrder
+    dedupKey?: SortOrder
+    providerId?: SortOrder
+    receivingAccountId?: SortOrder
+    senderExternalId?: SortOrder
+    text?: SortOrder
+    status?: SortOrder
+    attempts?: SortOrder
+    nextAttemptAt?: SortOrder
+    lockToken?: SortOrder
+    lockedUntil?: SortOrder
+    lastError?: SortOrder
+    receivedAt?: SortOrder
+    processedAt?: SortOrder
+  }
+
+  export type InboundWebhookMessageSumOrderByAggregateInput = {
+    seq?: SortOrder
+    attempts?: SortOrder
+  }
+
+  export type BigIntWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    in?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel>
+    notIn?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel>
+    lt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    lte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    gt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    gte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    not?: NestedBigIntWithAggregatesFilter<$PrismaModel> | bigint | number
+    _count?: NestedIntFilter<$PrismaModel>
+    _avg?: NestedFloatFilter<$PrismaModel>
+    _sum?: NestedBigIntFilter<$PrismaModel>
+    _min?: NestedBigIntFilter<$PrismaModel>
+    _max?: NestedBigIntFilter<$PrismaModel>
+  }
+
+  export type EnumInboxStatusWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.InboxStatus | EnumInboxStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.InboxStatus[] | ListEnumInboxStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.InboxStatus[] | ListEnumInboxStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumInboxStatusWithAggregatesFilter<$PrismaModel> | $Enums.InboxStatus
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumInboxStatusFilter<$PrismaModel>
+    _max?: NestedEnumInboxStatusFilter<$PrismaModel>
+  }
+
+  export type IntWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel>
+    in?: number[] | ListIntFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntWithAggregatesFilter<$PrismaModel> | number
+    _count?: NestedIntFilter<$PrismaModel>
+    _avg?: NestedFloatFilter<$PrismaModel>
+    _sum?: NestedIntFilter<$PrismaModel>
+    _min?: NestedIntFilter<$PrismaModel>
+    _max?: NestedIntFilter<$PrismaModel>
+  }
+
+  export type DateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableWithAggregatesFilter<$PrismaModel> | Date | string | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedDateTimeNullableFilter<$PrismaModel>
+    _max?: NestedDateTimeNullableFilter<$PrismaModel>
+  }
+
   export type StringFieldUpdateOperationsInput = {
     set?: string
   }
@@ -2419,6 +4209,30 @@ export namespace Prisma {
 
   export type DateTimeFieldUpdateOperationsInput = {
     set?: Date | string
+  }
+
+  export type BigIntFieldUpdateOperationsInput = {
+    set?: bigint | number
+    increment?: bigint | number
+    decrement?: bigint | number
+    multiply?: bigint | number
+    divide?: bigint | number
+  }
+
+  export type EnumInboxStatusFieldUpdateOperationsInput = {
+    set?: $Enums.InboxStatus
+  }
+
+  export type IntFieldUpdateOperationsInput = {
+    set?: number
+    increment?: number
+    decrement?: number
+    multiply?: number
+    divide?: number
+  }
+
+  export type NullableDateTimeFieldUpdateOperationsInput = {
+    set?: Date | string | null
   }
 
   export type NestedStringFilter<$PrismaModel = never> = {
@@ -2562,6 +4376,102 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedDateTimeFilter<$PrismaModel>
     _max?: NestedDateTimeFilter<$PrismaModel>
+  }
+
+  export type NestedBigIntFilter<$PrismaModel = never> = {
+    equals?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    in?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel>
+    notIn?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel>
+    lt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    lte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    gt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    gte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    not?: NestedBigIntFilter<$PrismaModel> | bigint | number
+  }
+
+  export type NestedEnumInboxStatusFilter<$PrismaModel = never> = {
+    equals?: $Enums.InboxStatus | EnumInboxStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.InboxStatus[] | ListEnumInboxStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.InboxStatus[] | ListEnumInboxStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumInboxStatusFilter<$PrismaModel> | $Enums.InboxStatus
+  }
+
+  export type NestedDateTimeNullableFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
+  }
+
+  export type NestedBigIntWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    in?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel>
+    notIn?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel>
+    lt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    lte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    gt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    gte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    not?: NestedBigIntWithAggregatesFilter<$PrismaModel> | bigint | number
+    _count?: NestedIntFilter<$PrismaModel>
+    _avg?: NestedFloatFilter<$PrismaModel>
+    _sum?: NestedBigIntFilter<$PrismaModel>
+    _min?: NestedBigIntFilter<$PrismaModel>
+    _max?: NestedBigIntFilter<$PrismaModel>
+  }
+
+  export type NestedFloatFilter<$PrismaModel = never> = {
+    equals?: number | FloatFieldRefInput<$PrismaModel>
+    in?: number[] | ListFloatFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel>
+    lt?: number | FloatFieldRefInput<$PrismaModel>
+    lte?: number | FloatFieldRefInput<$PrismaModel>
+    gt?: number | FloatFieldRefInput<$PrismaModel>
+    gte?: number | FloatFieldRefInput<$PrismaModel>
+    not?: NestedFloatFilter<$PrismaModel> | number
+  }
+
+  export type NestedEnumInboxStatusWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.InboxStatus | EnumInboxStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.InboxStatus[] | ListEnumInboxStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.InboxStatus[] | ListEnumInboxStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumInboxStatusWithAggregatesFilter<$PrismaModel> | $Enums.InboxStatus
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumInboxStatusFilter<$PrismaModel>
+    _max?: NestedEnumInboxStatusFilter<$PrismaModel>
+  }
+
+  export type NestedIntWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel>
+    in?: number[] | ListIntFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntWithAggregatesFilter<$PrismaModel> | number
+    _count?: NestedIntFilter<$PrismaModel>
+    _avg?: NestedFloatFilter<$PrismaModel>
+    _sum?: NestedIntFilter<$PrismaModel>
+    _min?: NestedIntFilter<$PrismaModel>
+    _max?: NestedIntFilter<$PrismaModel>
+  }
+
+  export type NestedDateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableWithAggregatesFilter<$PrismaModel> | Date | string | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedDateTimeNullableFilter<$PrismaModel>
+    _max?: NestedDateTimeNullableFilter<$PrismaModel>
   }
 
 

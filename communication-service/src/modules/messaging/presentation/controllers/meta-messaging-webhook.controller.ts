@@ -3,16 +3,19 @@ import {
   Logger, Post, Query, RawBodyRequest, Req,
 } from "@nestjs/common";
 import { Request } from "express";
+import { createHash } from "crypto";
 import { Public } from "@bookingai/auth";
-import { WebhookIdempotencyService } from "../../../../infrastructure/redis/webhook-idempotency.service";
 import { AppConfigService } from "../../../../config/config.service";
 import { MetaWebhookSignatureVerifier } from "../../infrastructure/security/meta-webhook-signature.verifier";
-import { HandleInboundMessageUseCase } from "../../application/handle-inbound-message.use-case";
 import { ChannelType } from "../../domain/entities/channel-type.enum";
+import { InboundMessageDraft } from "../../domain/entities/inbound-message";
+import { InboundMessageInboxRepository } from "../../domain/repositories/inbound-message-inbox.repository";
+import { InboxWorkerService } from "../../application/inbox/inbox-worker.service";
 
 interface MetaMessagingEvent {
   sender: { id: string };
   recipient: { id: string };
+  timestamp?: number;
   message?: { mid?: string; text?: string; is_echo?: boolean };
 }
 
@@ -32,8 +35,8 @@ export class MetaMessagingWebhookController {
   constructor(
     private readonly appConfig: AppConfigService,
     private readonly signatureVerifier: MetaWebhookSignatureVerifier,
-    private readonly handleInboundMessage: HandleInboundMessageUseCase,
-    private readonly idempotencyService: WebhookIdempotencyService,
+    private readonly inbox: InboundMessageInboxRepository,
+    private readonly inboxWorker: InboxWorkerService,
   ) {}
 
   @Get()
@@ -46,6 +49,7 @@ export class MetaMessagingWebhookController {
     throw new BadRequestException("Verifikim i pavlefshem.");
   }
 
+  /** Shih WhatsappWebhookController.receive — i njejti model: ruaj ne inbox, kthe 200, perpuno me vone. */
   @Post()
   @HttpCode(HttpStatus.OK)
   async receive(
@@ -54,67 +58,55 @@ export class MetaMessagingWebhookController {
     @Body() payload: MetaMessagingWebhookPayload,
   ): Promise<{ success: true }> {
     this.signatureVerifier.verify(signature, req.rawBody);
-    this.process(payload).catch((err) =>
-      this.logger.error(`Gabim gjate procesimit te webhook-ut Meta: ${err instanceof Error ? err.message : err}`),
+
+    const drafts = extractMetaMessagingMessages(payload, (event) =>
+      this.logger.warn(
+        `Mesazh Meta pa 'mid' (sender=${event.sender?.id}) — perdoret celes deduplikimi nga timestamp + teksti.`,
+      ),
     );
+    if (drafts.length > 0) {
+      await this.inbox.enqueue(drafts);
+      this.inboxWorker.wake();
+    }
     return { success: true };
   }
+}
 
-  private async process(payload: MetaMessagingWebhookPayload): Promise<void> {
-    if (payload.object !== "page" && payload.object !== "instagram") return;
-    const channel = payload.object === "instagram" ? ChannelType.INSTAGRAM : ChannelType.MESSENGER;
+export function extractMetaMessagingMessages(
+  payload: MetaMessagingWebhookPayload,
+  onMissingMid?: (event: MetaMessagingEvent) => void,
+): InboundMessageDraft[] {
+  if (payload?.object !== "page" && payload?.object !== "instagram") return [];
+  const channel = payload.object === "instagram" ? ChannelType.INSTAGRAM : ChannelType.MESSENGER;
 
-    for (const entry of payload.entry ?? []) {
-      for (const event of entry.messaging ?? []) {
-        if (!event.message?.text || event.message.is_echo) continue;
-        await this.processMessage(channel, event);
-      }
-    }
-  }
+  const drafts: InboundMessageDraft[] = [];
+  for (const entry of payload.entry ?? []) {
+    for (const event of entry.messaging ?? []) {
+      const text = event.message?.text;
+      if (!text || event.message?.is_echo || !event.sender?.id || !event.recipient?.id) continue;
 
-  private async processMessage(channel: ChannelType, event: MetaMessagingEvent): Promise<void> {
-    const messageId = event.message?.mid;
-
-    if (!messageId) {
-      this.logger.warn("Mesazh Meta pa 'mid' — pa mbrojtje idempotency, procesohet direkt.");
-      await this.runInbound(channel, event, undefined);
-      return;
-    }
-
-    const acquired = await this.idempotencyService.tryAcquireProcessing(messageId);
-    if (!acquired) return;
-
-    try {
-      await this.idempotencyService.runWithHeartbeat(messageId, () =>
-        this.runInbound(channel, event, messageId),
-      );
-      await this.idempotencyService.markProcessed(messageId);
-    } catch (err) {
-      this.logger.error(
-        `Perpunimi i mesazhit ${messageId} deshtoi: ${err instanceof Error ? err.message : err}`,
-      );
-
-      const limitReached = await this.idempotencyService.recordFailureAndCheckLimit(messageId);
-      if (limitReached) {
-        this.logger.error(`Mesazhi ${messageId} arriti limitin e deshtimeve — nuk riprovohet me.`);
-        await this.idempotencyService.markProcessed(messageId);
+      const mid = event.message?.mid;
+      let dedupKey: string;
+      if (mid) {
+        dedupKey = `${channel}:${mid}`;
       } else {
-        await this.idempotencyService.releaseOnFailure(messageId);
+        // Rast i rralle: pa mid. Celesi del nga fusha qe Meta i dergon njesoj ne cdo ridergim.
+        onMissingMid?.(event);
+        const fingerprint = createHash("sha256")
+          .update([event.sender.id, event.recipient.id, String(event.timestamp ?? ""), text].join("\u0000"))
+          .digest("hex");
+        dedupKey = `${channel}:nomid:${fingerprint}`;
       }
+
+      drafts.push({
+        channel,
+        dedupKey,
+        providerId: mid ?? null,
+        receivingAccountId: event.recipient.id,
+        senderExternalId: event.sender.id,
+        text,
+      });
     }
   }
-
-  private async runInbound(
-    channel: ChannelType,
-    event: MetaMessagingEvent,
-    messageId: string | undefined,
-  ): Promise<void> {
-    await this.handleInboundMessage.execute({
-      channel,
-      receivingAccountId: event.recipient.id,
-      senderExternalId: event.sender.id,
-      text: event.message!.text!,
-      providerId: messageId,
-    });
-  }
+  return drafts;
 }

@@ -5,11 +5,9 @@ import { OutboxEventWriter } from "../../../common/events/outbox-event-writer";
 import { EventName } from "../../../common/events/event-name.enum";
 
 const REMINDER_AFTER_DAYS = 3;
-// const REMINDER_AFTER_DAYS=1;
 
 const PAGE_SIZE = 200;
 const MAX_TOTAL_PER_RUN = 20_000;
-
 
 @Injectable()
 export class BusinessSetupReminderService {
@@ -20,11 +18,9 @@ export class BusinessSetupReminderService {
     private readonly outboxWriter: OutboxEventWriter,
   ) {}
 
-  // @Cron(CronExpression.EVERY_DAY_AT_9AM)
-   @Cron(CronExpression.EVERY_10_SECONDS)
+  @Cron(CronExpression.EVERY_DAY_AT_9AM)
   async remindIncompleteBusinesses(): Promise<void> {
-    // const cutoff = new Date(Date.now() - REMINDER_AFTER_DAYS * 24 * 60 * 60 * 1000);
-const cutoff = new Date(Date.now() - 10 * 1000); 
+    const cutoff = new Date(Date.now() - REMINDER_AFTER_DAYS * 24 * 60 * 60 * 1000);
     let cursorId: string | undefined = undefined;
     let totalDispatched = 0;
 

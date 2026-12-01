@@ -46,6 +46,7 @@ export class BusinessSetupReminderCheckConsumer implements OnModuleInit {
       } catch (err) {
         const errMessage = err instanceof Error ? err.message : String(err);
         this.logger.error(`Failed to process reminder-check: ${errMessage}`);
+        throw err; // KafkaConsumerService e provon perseri (dhe ne fund e con ne DLQ)
       }
     });
   }
@@ -76,12 +77,19 @@ export class BusinessSetupReminderCheckConsumer implements OnModuleInit {
     if (business.latitude === null || business.longitude === null) missingSteps.push("LOCATION");
 
     if (missingSteps.length === 0) {
-     
       await this.activationChecker.checkAndActivate(business.id);
       return;
     }
 
     await this.prisma.$transaction(async (tx) => {
+      // Shenoje "reminder u dergua" VETEM nese s'eshte shenuar me pare.
+      // Nese i njejti mesazh vjen dy here, hera e dyte gjen count = 0 dhe s'dergon email te dyte.
+      const claimed = await tx.business.updateMany({
+        where: { id: business.id, setupReminderSentAt: null },
+        data: { setupReminderSentAt: new Date() },
+      });
+      if (claimed.count === 0) return;
+
       await this.outboxWriter.write(
         EventName.BUSINESS_SETUP_REMINDER,
         business.id,
@@ -94,11 +102,6 @@ export class BusinessSetupReminderCheckConsumer implements OnModuleInit {
         },
         tx,
       );
-
-      await tx.business.update({
-        where: { id: business.id },
-        data: { setupReminderSentAt: new Date() },
-      });
     });
   }
 }

@@ -6803,6 +6803,7 @@ export namespace Prisma {
     status: $Enums.OutboxStatus | null
     retryCount: number | null
     createdAt: Date | null
+    processingStartedAt: Date | null
     publishedAt: Date | null
   }
 
@@ -6813,6 +6814,7 @@ export namespace Prisma {
     status: $Enums.OutboxStatus | null
     retryCount: number | null
     createdAt: Date | null
+    processingStartedAt: Date | null
     publishedAt: Date | null
   }
 
@@ -6824,6 +6826,7 @@ export namespace Prisma {
     status: number
     retryCount: number
     createdAt: number
+    processingStartedAt: number
     publishedAt: number
     _all: number
   }
@@ -6844,6 +6847,7 @@ export namespace Prisma {
     status?: true
     retryCount?: true
     createdAt?: true
+    processingStartedAt?: true
     publishedAt?: true
   }
 
@@ -6854,6 +6858,7 @@ export namespace Prisma {
     status?: true
     retryCount?: true
     createdAt?: true
+    processingStartedAt?: true
     publishedAt?: true
   }
 
@@ -6865,6 +6870,7 @@ export namespace Prisma {
     status?: true
     retryCount?: true
     createdAt?: true
+    processingStartedAt?: true
     publishedAt?: true
     _all?: true
   }
@@ -6963,6 +6969,7 @@ export namespace Prisma {
     status: $Enums.OutboxStatus
     retryCount: number
     createdAt: Date
+    processingStartedAt: Date | null
     publishedAt: Date | null
     _count: KafkaEventCountAggregateOutputType | null
     _avg: KafkaEventAvgAggregateOutputType | null
@@ -6993,6 +7000,7 @@ export namespace Prisma {
     status?: boolean
     retryCount?: boolean
     createdAt?: boolean
+    processingStartedAt?: boolean
     publishedAt?: boolean
   }, ExtArgs["result"]["kafkaEvent"]>
 
@@ -7004,6 +7012,7 @@ export namespace Prisma {
     status?: boolean
     retryCount?: boolean
     createdAt?: boolean
+    processingStartedAt?: boolean
     publishedAt?: boolean
   }, ExtArgs["result"]["kafkaEvent"]>
 
@@ -7015,6 +7024,7 @@ export namespace Prisma {
     status?: boolean
     retryCount?: boolean
     createdAt?: boolean
+    processingStartedAt?: boolean
     publishedAt?: boolean
   }, ExtArgs["result"]["kafkaEvent"]>
 
@@ -7026,10 +7036,11 @@ export namespace Prisma {
     status?: boolean
     retryCount?: boolean
     createdAt?: boolean
+    processingStartedAt?: boolean
     publishedAt?: boolean
   }
 
-  export type KafkaEventOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "eventType" | "aggregateId" | "payload" | "status" | "retryCount" | "createdAt" | "publishedAt", ExtArgs["result"]["kafkaEvent"]>
+  export type KafkaEventOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "eventType" | "aggregateId" | "payload" | "status" | "retryCount" | "createdAt" | "processingStartedAt" | "publishedAt", ExtArgs["result"]["kafkaEvent"]>
 
   export type $KafkaEventPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "KafkaEvent"
@@ -7042,6 +7053,7 @@ export namespace Prisma {
       status: $Enums.OutboxStatus
       retryCount: number
       createdAt: Date
+      processingStartedAt: Date | null
       publishedAt: Date | null
     }, ExtArgs["result"]["kafkaEvent"]>
     composites: {}
@@ -7473,6 +7485,7 @@ export namespace Prisma {
     readonly status: FieldRef<"KafkaEvent", 'OutboxStatus'>
     readonly retryCount: FieldRef<"KafkaEvent", 'Int'>
     readonly createdAt: FieldRef<"KafkaEvent", 'DateTime'>
+    readonly processingStartedAt: FieldRef<"KafkaEvent", 'DateTime'>
     readonly publishedAt: FieldRef<"KafkaEvent", 'DateTime'>
   }
     
@@ -7932,6 +7945,7 @@ export namespace Prisma {
     status: 'status',
     retryCount: 'retryCount',
     createdAt: 'createdAt',
+    processingStartedAt: 'processingStartedAt',
     publishedAt: 'publishedAt'
   };
 
@@ -8439,6 +8453,7 @@ export namespace Prisma {
     status?: EnumOutboxStatusFilter<"KafkaEvent"> | $Enums.OutboxStatus
     retryCount?: IntFilter<"KafkaEvent"> | number
     createdAt?: DateTimeFilter<"KafkaEvent"> | Date | string
+    processingStartedAt?: DateTimeNullableFilter<"KafkaEvent"> | Date | string | null
     publishedAt?: DateTimeNullableFilter<"KafkaEvent"> | Date | string | null
   }
 
@@ -8450,6 +8465,7 @@ export namespace Prisma {
     status?: SortOrder
     retryCount?: SortOrder
     createdAt?: SortOrder
+    processingStartedAt?: SortOrderInput | SortOrder
     publishedAt?: SortOrderInput | SortOrder
   }
 
@@ -8464,6 +8480,7 @@ export namespace Prisma {
     status?: EnumOutboxStatusFilter<"KafkaEvent"> | $Enums.OutboxStatus
     retryCount?: IntFilter<"KafkaEvent"> | number
     createdAt?: DateTimeFilter<"KafkaEvent"> | Date | string
+    processingStartedAt?: DateTimeNullableFilter<"KafkaEvent"> | Date | string | null
     publishedAt?: DateTimeNullableFilter<"KafkaEvent"> | Date | string | null
   }, "id">
 
@@ -8475,6 +8492,7 @@ export namespace Prisma {
     status?: SortOrder
     retryCount?: SortOrder
     createdAt?: SortOrder
+    processingStartedAt?: SortOrderInput | SortOrder
     publishedAt?: SortOrderInput | SortOrder
     _count?: KafkaEventCountOrderByAggregateInput
     _avg?: KafkaEventAvgOrderByAggregateInput
@@ -8494,6 +8512,7 @@ export namespace Prisma {
     status?: EnumOutboxStatusWithAggregatesFilter<"KafkaEvent"> | $Enums.OutboxStatus
     retryCount?: IntWithAggregatesFilter<"KafkaEvent"> | number
     createdAt?: DateTimeWithAggregatesFilter<"KafkaEvent"> | Date | string
+    processingStartedAt?: DateTimeNullableWithAggregatesFilter<"KafkaEvent"> | Date | string | null
     publishedAt?: DateTimeNullableWithAggregatesFilter<"KafkaEvent"> | Date | string | null
   }
 
@@ -8858,6 +8877,7 @@ export namespace Prisma {
     status?: $Enums.OutboxStatus
     retryCount?: number
     createdAt?: Date | string
+    processingStartedAt?: Date | string | null
     publishedAt?: Date | string | null
   }
 
@@ -8869,6 +8889,7 @@ export namespace Prisma {
     status?: $Enums.OutboxStatus
     retryCount?: number
     createdAt?: Date | string
+    processingStartedAt?: Date | string | null
     publishedAt?: Date | string | null
   }
 
@@ -8880,6 +8901,7 @@ export namespace Prisma {
     status?: EnumOutboxStatusFieldUpdateOperationsInput | $Enums.OutboxStatus
     retryCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    processingStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     publishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
@@ -8891,6 +8913,7 @@ export namespace Prisma {
     status?: EnumOutboxStatusFieldUpdateOperationsInput | $Enums.OutboxStatus
     retryCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    processingStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     publishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
@@ -8902,6 +8925,7 @@ export namespace Prisma {
     status?: $Enums.OutboxStatus
     retryCount?: number
     createdAt?: Date | string
+    processingStartedAt?: Date | string | null
     publishedAt?: Date | string | null
   }
 
@@ -8913,6 +8937,7 @@ export namespace Prisma {
     status?: EnumOutboxStatusFieldUpdateOperationsInput | $Enums.OutboxStatus
     retryCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    processingStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     publishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
@@ -8924,6 +8949,7 @@ export namespace Prisma {
     status?: EnumOutboxStatusFieldUpdateOperationsInput | $Enums.OutboxStatus
     retryCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    processingStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     publishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
@@ -9385,6 +9411,7 @@ export namespace Prisma {
     status?: SortOrder
     retryCount?: SortOrder
     createdAt?: SortOrder
+    processingStartedAt?: SortOrder
     publishedAt?: SortOrder
   }
 
@@ -9399,6 +9426,7 @@ export namespace Prisma {
     status?: SortOrder
     retryCount?: SortOrder
     createdAt?: SortOrder
+    processingStartedAt?: SortOrder
     publishedAt?: SortOrder
   }
 
@@ -9409,6 +9437,7 @@ export namespace Prisma {
     status?: SortOrder
     retryCount?: SortOrder
     createdAt?: SortOrder
+    processingStartedAt?: SortOrder
     publishedAt?: SortOrder
   }
 

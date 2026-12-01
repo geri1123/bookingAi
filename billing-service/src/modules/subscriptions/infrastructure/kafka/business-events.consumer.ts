@@ -31,6 +31,7 @@ export class BusinessEventsConsumer implements OnModuleInit {
         }
       } catch (err) {
         this.logger.error(`Failed to process message from ${topic}: ${getErrorMessage(err)}`);
+        throw err; // KafkaConsumerService e provon perseri (dhe ne fund e con ne DLQ)
       }
     });
   }

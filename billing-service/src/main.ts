@@ -5,8 +5,11 @@ import cookieParser from "cookie-parser";
 import { AppModule } from "./app.module";
 
 async function bootstrap() {
-  
   const app = await NestFactory.create(AppModule, { rawBody: true });
+
+  // Qe onModuleDestroy te thirret ne Ctrl+C / restart: outbox-i perfundon batch-in
+  // aktual dhe producer-i i Kafka-s mbyllet rregullisht.
+  app.enableShutdownHooks();
 
   app.use(cookieParser());
 

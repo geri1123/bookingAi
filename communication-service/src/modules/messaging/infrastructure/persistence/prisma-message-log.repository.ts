@@ -14,16 +14,29 @@ export class PrismaMessageLogRepository implements MessageLogRepository {
     await this.write(params, "OUTBOUND");
   }
 
+  async hasOutboundReply(inboxMessageId: string): Promise<boolean> {
+    const row = await this.prisma.message.findFirst({
+      where: { inboxMessageId, direction: "OUTBOUND" },
+      select: { id: true },
+    });
+    return row !== null;
+  }
+
   private async write(params: LogMessageParams, direction: "INBOUND" | "OUTBOUND"): Promise<void> {
-    await this.prisma.message.create({
-      data: {
-        businessId: params.businessId,
-        channel: params.channel,
-        externalId: params.externalId,
-        content: params.content,
-        direction,
-        providerId: params.providerId,
-      },
+    // Unique (inbox_message_id, direction) + skipDuplicates -> nje riprovim s'krijon rresht te dyte.
+    await this.prisma.message.createMany({
+      data: [
+        {
+          businessId: params.businessId,
+          channel: params.channel,
+          externalId: params.externalId,
+          content: params.content,
+          direction,
+          providerId: params.providerId ?? null,
+          inboxMessageId: params.inboxMessageId,
+        },
+      ],
+      skipDuplicates: true,
     });
   }
 }

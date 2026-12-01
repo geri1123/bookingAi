@@ -4,69 +4,49 @@
 
 - Node.js + [pnpm](https://pnpm.io/) (this is a pnpm workspace — see root
   `package.json` / `pnpm-workspace.yaml`)
-- Docker + Docker Compose (for Postgres, Redis, Kafka, and optionally the
-  services themselves)
+- Docker + Docker Compose (only for Kafka and Redis)
 
-## Quick start (everything in Docker)
+## 1. Start Kafka + Redis in Docker
 
 ```bash
-cp .env.example .env   # fill in real/fake values for local testing
-docker compose build
-docker compose up
+docker compose up -d
 ```
 
-This starts, per `docker-compose.yml`:
+`docker-compose.yml` contains only the infrastructure:
 
-| Container | Purpose | Port |
+| Container | Purpose | Address |
 |---|---|---|
-| `postgres` | database for core/ai/billing/communication services | 5432 |
-| `redis` | cache / rate-limiting / shared state | 6379 |
-| `kafka` | event bus | 9092 |
-| `kafka-ui` | web UI to browse Kafka topics | 9090 |
-| `api-gateway` | public entry point | 8000 (`GATEWAY_PORT`) |
-| `core-service` | | 8080 (`CORE_PORT`) |
-| `ai-service` | | 8081 (`AI_PORT`) |
-| `communication-service` | | 8082 (`COMMUNICATION_PORT`) |
-| `billing-service` | | 8083 (`BILLING_PORT`) |
-| `notification-service` | | 8084 (`NOTIFICATION_PORT`) |
+| `kafka` | event bus (plaintext, no SASL) | `localhost:9092` |
+| `redis` | cache / rate-limiting / shared state | `localhost:6379` |
 
-First run only — apply database migrations:
+Postgres is not in Docker — each service uses its own database via
+`DATABASE_URL` in its `.env`.
+
+## 2. Run the services
+
+Each service runs on your machine with hot reload:
 
 ```bash
-docker compose exec core-service npx prisma migrate deploy
-docker compose exec ai-service npx prisma migrate deploy
-docker compose exec billing-service npx prisma migrate deploy
-docker compose exec communication-service npx prisma migrate deploy
-```
-
-Then hit the gateway at `http://localhost:8000`, e.g.
-`http://localhost:8000/core/public/<businessId>/info`.
-
-## Running a single service outside Docker
-
-Useful when actively developing one service (hot reload):
-
-```bash
-cd <service>          # e.g. core-service
-pnpm install
+pnpm install                # once, at the repo root
+cd <service>                # e.g. core-service
 npx prisma migrate deploy   # only for services with a prisma/ folder
 pnpm run start:dev
 ```
 
-Point it at the shared Postgres/Redis/Kafka containers started via
-`docker compose up postgres redis kafka` (start only the infra, not the app
-containers), and set its `.env` accordingly (e.g.
-`DATABASE_URL=postgresql://.../core_service?host=localhost`).
-
 ## Where each service's config comes from
 
-Every service reads its config from environment variables (see each service's
-`src/config/`). In Docker Compose these are injected from the root `.env`
-file via `${VARIABLE}` interpolation (see `docker-compose.yml`). There is no
-`.env.example` currently committed in this archive — create one from the
-variables referenced in `docker-compose.yml` (`grep -oE '\$\{[A-Z_]+' docker-compose.yml`)
-before running the stack, or ask whoever maintains deployment secrets for a
-reference `.env`.
+Every service reads its config from its own `<service>/.env` (see each
+service's `src/config/`). For local dev they point at the Docker containers:
+
+```
+KAFKA_BROKERS=localhost:9092      # billing-service uses KAFKA_BROKER
+REDIS_URL=redis://localhost:6379
+KAFKA_TOPIC_REPLICATION_FACTOR=1  # core-service; a single local broker
+```
+
+Leave `KAFKA_SASL_USERNAME` / `KAFKA_SASL_PASSWORD` unset locally — when they
+are empty the services connect to Kafka without SSL/SASL. The previous cloud
+values (Confluent / Redis Cloud) are kept commented out as `# [cloud] ...`.
 
 ## Testing webhooks locally
 
@@ -84,9 +64,16 @@ pnpm run test
 pnpm run test:e2e
 pnpm run test:cov
 
-# tail logs for one container
-docker compose logs -f core-service
+# Kafka / Redis logs
+docker compose logs -f kafka
+docker compose logs -f redis
 
-# rebuild a single service after a Dockerfile change
-docker compose build core-service && docker compose up -d core-service
+# list Kafka topics
+docker compose exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list
+
+# Redis CLI
+docker compose exec redis redis-cli
+
+# stop (add -v to also wipe Kafka/Redis data)
+docker compose down
 ```

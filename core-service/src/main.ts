@@ -28,7 +28,7 @@ async function bootstrap() {
   });
 
   const configService = app.get(AppConfigService);
-
+  app.enableShutdownHooks();
   app.use(cookieParser());
 
   app.useGlobalPipes(

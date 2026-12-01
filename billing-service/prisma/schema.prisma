@@ -131,6 +131,7 @@ model KafkaEvent {
   retryCount  Int          @default(0) @map("retry_count")
 
   createdAt   DateTime  @default(now()) @map("created_at")
+   processingStartedAt DateTime? @map("processing_started_at")
   publishedAt DateTime? @map("published_at")
 
   @@index([status], map: "idx_kafka_events_status")

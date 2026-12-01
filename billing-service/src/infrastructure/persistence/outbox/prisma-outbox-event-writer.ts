@@ -1,8 +1,10 @@
 import { Injectable } from "@nestjs/common";
 import { PrismaService } from "../../prisma/prisma.service";
 import { OutboxEventWriter } from "../../../common/events/outbox-event-writer";
+import { outboxSignal } from "../../../common/events/outbox-signal";
 import { TransactionContext } from "../../../common/domain/transaction-context";
 import { Prisma } from "../../../generated/prisma-client";
+
 @Injectable()
 export class PrismaOutboxEventWriter implements OutboxEventWriter {
   constructor(private readonly prisma: PrismaService) {}
@@ -17,5 +19,8 @@ export class PrismaOutboxEventWriter implements OutboxEventWriter {
         status: "PENDING",
       },
     });
+
+    // Zgjo relay-n: do ta kerkoje eventin disa here rresht, derisa transaction-i te behet commit.
+    outboxSignal.notify();
   }
 }

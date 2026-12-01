@@ -129,7 +129,27 @@ exports.Prisma.MessageScalarFieldEnum = {
   content: 'content',
   direction: 'direction',
   providerId: 'providerId',
+  inboxMessageId: 'inboxMessageId',
   createdAt: 'createdAt'
+};
+
+exports.Prisma.InboundWebhookMessageScalarFieldEnum = {
+  id: 'id',
+  seq: 'seq',
+  channel: 'channel',
+  dedupKey: 'dedupKey',
+  providerId: 'providerId',
+  receivingAccountId: 'receivingAccountId',
+  senderExternalId: 'senderExternalId',
+  text: 'text',
+  status: 'status',
+  attempts: 'attempts',
+  nextAttemptAt: 'nextAttemptAt',
+  lockToken: 'lockToken',
+  lockedUntil: 'lockedUntil',
+  lastError: 'lastError',
+  receivedAt: 'receivedAt',
+  processedAt: 'processedAt'
 };
 
 exports.Prisma.SortOrder = {
@@ -157,8 +177,16 @@ exports.MessageDirection = exports.$Enums.MessageDirection = {
   OUTBOUND: 'OUTBOUND'
 };
 
+exports.InboxStatus = exports.$Enums.InboxStatus = {
+  PENDING: 'PENDING',
+  PROCESSING: 'PROCESSING',
+  PROCESSED: 'PROCESSED',
+  FAILED: 'FAILED'
+};
+
 exports.Prisma.ModelName = {
-  Message: 'Message'
+  Message: 'Message',
+  InboundWebhookMessage: 'InboundWebhookMessage'
 };
 
 /**

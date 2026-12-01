@@ -19,7 +19,7 @@ export type AnthropicContentBlock = AnthropicTextBlock | AnthropicToolUseBlock;
 
 export interface AnthropicMessage {
   role: AnthropicRole;
-  content: string | AnthropicContentBlock[] | AnthropicToolResultContent[];
+  content: string | AnthropicContentBlock[] | (AnthropicToolResultContent | AnthropicTextBlock)[];
 }
 
 export interface AnthropicToolResultContent {
@@ -48,6 +48,8 @@ export class AnthropicClient {
     system: string;
     messages: AnthropicMessage[];
     tools: AnthropicToolDefinition[];
+    // "none" = Claude NUK mund te perdore vegla dhe duhet te pergjigjet me tekst.
+    toolChoice?: "auto" | "none";
   }): Promise<AnthropicResponse> {
     if (this.appConfig.aiMockMode) {
    
@@ -69,6 +71,7 @@ export class AnthropicClient {
         system: params.system,
         messages: params.messages,
         tools: params.tools,
+        ...(params.toolChoice ? { tool_choice: { type: params.toolChoice } } : {}),
       }),
     });
 

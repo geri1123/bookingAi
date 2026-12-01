@@ -1,154 +1,58 @@
 name: bookingai
 
+# Vetem infrastruktura per zhvillim lokal: Kafka + Redis.
+# Sherbimet (core, ai, billing, ...) i nis vete me `pnpm run start:dev`.
+#
+#   docker compose up -d
+#
+# Kafka:  localhost:9092   (plaintext, pa SASL)
+# Redis:  localhost:6379
+
 services:
-  api-gateway:
-    build:
-      context: .
-      dockerfile: api-gateway/Dockerfile
-    container_name: api-gateway
+  kafka:
+    image: apache/kafka:3.7.0
+    container_name: kafka
     restart: unless-stopped
     ports:
-      - "${GATEWAY_PORT:-8000}:${GATEWAY_PORT:-8000}"
+      - "9092:9092"
     environment:
-      PORT: ${GATEWAY_PORT:-8000}
-      CORE_SERVICE_URL: ${CORE_SERVICE_URL}
-      AI_SERVICE_URL: ${AI_SERVICE_URL}
-      COMMUNICATION_SERVICE_URL: ${COMMUNICATION_SERVICE_URL}
-      REDIS_URL: ${GATEWAY_REDIS_URL}
-      RATE_LIMIT_WINDOW_MS: ${RATE_LIMIT_WINDOW_MS}
-      RATE_LIMIT_MAX_REQUESTS: ${RATE_LIMIT_MAX_REQUESTS}
-      CLIENT_BASE_URL: ${CLIENT_BASE_URL}
-      CORS_ORIGINS: ${CORS_ORIGINS}
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_OFFSETS_TOPIC_NUM_PARTITIONS: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+    volumes:
+      - kafka_data:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
 
-  core-service:
-    build:
-      context: .
-      dockerfile: core-service/Dockerfile
-    container_name: core-service
+  redis:
+    image: redis:7-alpine
+    container_name: redis
     restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
     ports:
-      - "${CORE_PORT:-8080}:${CORE_PORT:-8080}"
-    environment:
-      NODE_ENV: production
-      PORT: ${CORE_PORT:-8080}
-      DATABASE_URL: ${CORE_DATABASE_URL}
-      DATABASE_POOL_MAX: ${DATABASE_POOL_MAX}
-      DATABASE_CONNECT_TIMEOUT_MS: ${DATABASE_CONNECT_TIMEOUT_MS}
-      DATABASE_IDLE_TIMEOUT_MS: ${DATABASE_IDLE_TIMEOUT_MS}
-      OUTBOX_TX_MAX_WAIT_MS: ${OUTBOX_TX_MAX_WAIT_MS}
-      OUTBOX_TX_TIMEOUT_MS: ${OUTBOX_TX_TIMEOUT_MS}
-      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET}
-      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET}
-      JWT_ACCESS_TTL: ${JWT_ACCESS_TTL}
-      JWT_REFRESH_TTL_DEFAULT: ${JWT_REFRESH_TTL_DEFAULT}
-      JWT_REFRESH_TTL_REMEMBER_ME: ${JWT_REFRESH_TTL_REMEMBER_ME}
-      CLOUDINARY_URL: ${CLOUDINARY_URL}
-      KAFKA_BROKERS: ${CORE_KAFKA_BROKERS}
-      KAFKA_SASL_USERNAME: ${CORE_KAFKA_SASL_USERNAME}
-      KAFKA_SASL_PASSWORD: ${CORE_KAFKA_SASL_PASSWORD}
-      KAFKA_SASL_MECHANISM: ${CORE_KAFKA_SASL_MECHANISM}
-      KAFKA_TOPIC_REPLICATION_FACTOR: ${KAFKA_TOPIC_REPLICATION_FACTOR:-3}
-      SERVICE_NAME: core-service
-      CLIENT_BASE_URL: ${CLIENT_BASE_URL}
-      CORS_ORIGINS: ${CORS_ORIGINS}
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
-  ai-service:
-    build:
-      context: .
-      dockerfile: ai-service/Dockerfile
-    container_name: ai-service
-    restart: unless-stopped
-    ports:
-      - "${AI_PORT:-8081}:${AI_PORT:-8081}"
-    environment:
-      NODE_ENV: production
-      PORT: ${AI_PORT:-8081}
-      DATABASE_URL: ${AI_DATABASE_URL}
-      DATABASE_POOL_MAX: ${DATABASE_POOL_MAX}
-      DATABASE_CONNECT_TIMEOUT_MS: ${DATABASE_CONNECT_TIMEOUT_MS}
-      DATABASE_IDLE_TIMEOUT_MS: ${DATABASE_IDLE_TIMEOUT_MS}
-      REDIS_URL: ${AI_REDIS_URL}
-      CORE_SERVICE_URL: ${CORE_SERVICE_URL}
-      BILLING_SERVICE_URL: ${BILLING_SERVICE_URL}
-      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET}
-      INTERNAL_API_KEY: ${INTERNAL_API_KEY}
-      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
-      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL}
-      GEMINI_API_KEY: ${GEMINI_API_KEY}
-      GEMINI_MODEL: ${GEMINI_MODEL}
-      DEFAULT_AI_LANGUAGE: ${DEFAULT_AI_LANGUAGE}
-      AI_MAX_CONTEXT_MESSAGES: ${AI_MAX_CONTEXT_MESSAGES}
-      BUSINESS_INFO_CACHE_TTL_MS: ${BUSINESS_INFO_CACHE_TTL_MS}
-      AI_MOCK_MODE: ${AI_MOCK_MODE}
-
-  billing-service:
-    build:
-      context: .
-      dockerfile: billing-service/Dockerfile
-    container_name: billing-service
-    restart: unless-stopped
-    ports:
-      - "${BILLING_PORT:-8083}:${BILLING_PORT:-8083}"
-    environment:
-      NODE_ENV: production
-      PORT: ${BILLING_PORT:-8083}
-      DATABASE_URL: ${BILLING_DATABASE_URL}
-      DATABASE_POOL_MAX: ${DATABASE_POOL_MAX}
-      DATABASE_CONNECT_TIMEOUT_MS: ${DATABASE_CONNECT_TIMEOUT_MS}
-      DATABASE_IDLE_TIMEOUT_MS: ${DATABASE_IDLE_TIMEOUT_MS}
-      OUTBOX_TX_MAX_WAIT_MS: ${OUTBOX_TX_MAX_WAIT_MS}
-      OUTBOX_TX_TIMEOUT_MS: ${OUTBOX_TX_TIMEOUT_MS}
-      KAFKA_BROKER: ${BILLING_KAFKA_BROKER}
-      KAFKA_SASL_USERNAME: ${BILLING_KAFKA_SASL_USERNAME}
-      KAFKA_SASL_PASSWORD: ${BILLING_KAFKA_SASL_PASSWORD}
-      KAFKA_SASL_MECHANISM: ${BILLING_KAFKA_SASL_MECHANISM}
-      CORE_SERVICE_URL: ${CORE_SERVICE_URL}
-      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET}
-      INTERNAL_API_KEY: ${INTERNAL_API_KEY}
-
-  communication-service:
-    build:
-      context: .
-      dockerfile: communication-service/Dockerfile
-    container_name: communication-service
-    restart: unless-stopped
-    ports:
-      - "${COMMUNICATION_PORT:-8082}:${COMMUNICATION_PORT:-8082}"
-    environment:
-      NODE_ENV: production
-      PORT: ${COMMUNICATION_PORT:-8082}
-      DATABASE_URL: ${COMMUNICATION_DATABASE_URL}
-      DATABASE_POOL_MAX: ${DATABASE_POOL_MAX}
-      DATABASE_CONNECT_TIMEOUT_MS: ${DATABASE_CONNECT_TIMEOUT_MS}
-      DATABASE_IDLE_TIMEOUT_MS: ${DATABASE_IDLE_TIMEOUT_MS}
-      REDIS_URL: ${COMMUNICATION_REDIS_URL}
-      KAFKA_BROKERS: ${COMMUNICATION_KAFKA_BROKERS}
-      CORE_SERVICE_URL: ${CORE_SERVICE_URL}
-      AI_SERVICE_URL: ${AI_SERVICE_URL}
-      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET}
-      INTERNAL_API_KEY: ${INTERNAL_API_KEY}
-      META_APP_ID: ${META_APP_ID}
-      META_APP_SECRET: ${META_APP_SECRET}
-      META_GRAPH_API_VERSION: ${META_GRAPH_API_VERSION}
-      META_WEBHOOK_VERIFY_TOKEN: ${META_WEBHOOK_VERIFY_TOKEN}
-
-  notification-service:
-    build:
-      context: .
-      dockerfile: notification-service/Dockerfile
-    container_name: notification-service
-    restart: unless-stopped
-    ports:
-      - "${NOTIFICATION_PORT:-8084}:${NOTIFICATION_PORT:-8084}"
-    environment:
-      NODE_ENV: production
-      PORT: ${NOTIFICATION_PORT:-8084}
-      KAFKA_BROKERS: ${NOTIFICATION_KAFKA_BROKERS}
-      KAFKA_SASL_USERNAME: ${NOTIFICATION_KAFKA_SASL_USERNAME}
-      KAFKA_SASL_PASSWORD: ${NOTIFICATION_KAFKA_SASL_PASSWORD}
-      KAFKA_SASL_MECHANISM: ${NOTIFICATION_KAFKA_SASL_MECHANISM}
-      SERVICE_NAME: notification-service
-      REDIS_URL: ${NOTIFICATION_REDIS_URL}
-      RESEND_API_KEY: ${RESEND_API_KEY}
-      RESEND_FROM_EMAIL: ${RESEND_FROM_EMAIL}
-      CLIENT_BASE_URL: ${CLIENT_BASE_URL}
+volumes:
+  kafka_data:
+  redis_data:

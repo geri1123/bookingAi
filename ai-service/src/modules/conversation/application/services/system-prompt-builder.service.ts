@@ -63,10 +63,7 @@ export class SystemPromptBuilderService {
       `Nese mesazhi i klientit eshte shume i shkurter ose i paqarte per te percaktuar gjuhen (p.sh. vetem "ok" ose emoji), perdor si parazgjedhje gjuhen: ${fallbackLang}.`,
     ].join(" ");
 
-    // I RI - kontrolli i kostos: pergjigje SHKURT, PA tool calls, kur mesazhi
-    // s'ka lidhje me rezervime (muhabet i rastesishem, spam, shoku qe shkruan
-    // per qejf). Vendosur PARA strategyHint - AI-ja e lexon kete SI HAP I
-    // PARE, para se te vendosi nese therret ndonje tool fare.
+   
     const offTopicInstruction = [
       "NESE mesazhi i klientit S'KA LIDHJE me rezervime/sherbimet e biznesit",
       "(p.sh. muhabet i rastesishem, pershendetje personale, shaka, pyetje krejt",
