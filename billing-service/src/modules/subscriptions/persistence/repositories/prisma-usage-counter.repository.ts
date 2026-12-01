@@ -1,6 +1,8 @@
 import { Injectable } from "@nestjs/common";
 import { randomUUID } from "crypto";
 import { PrismaService } from "../../../../infrastructure/prisma/prisma.service";
+import { Prisma } from "../../../../generated/prisma-client";
+import { TransactionContext } from "../../../../common/domain/transaction-context";
 
 import { UsageCounterEntity } from "../../domain/entities/usage-counter.entity";
 import { UsageCounterMapper } from "../mappers/usage-counter.mapper";
@@ -52,8 +54,9 @@ export class PrismaUsageCounterRepository implements UsageCounterRepository {
 
     return { allowed: true, messageCount: rows[0].message_count };
   }
-    async markLimitNotifiedIfFirstTime(businessId: string, periodStart: Date): Promise<boolean> {
-    const rows = await this.prisma.$queryRaw<{ id: string }[]>`
+  async markLimitNotifiedIfFirstTime(businessId: string, periodStart: Date, tx?: TransactionContext): Promise<boolean> {
+    const client = (tx as Prisma.TransactionClient | undefined) ?? this.prisma;
+    const rows = await client.$queryRaw<{ id: string }[]>`
       UPDATE usage_counters
       SET limit_notified_at = now()
       WHERE business_id = ${businessId} AND period_start = ${periodStart} AND limit_notified_at IS NULL

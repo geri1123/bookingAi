@@ -53,8 +53,11 @@ export class EmailEventsConsumer implements OnModuleInit {
          TOPICS.SUBSCRIPTION_CREATED,
          TOPICS.SUBSCRIPTION_CANCELED
       ],
-      async ({ topic, message }) => {
+      async ({ topic, partition, message }) => {
         if (!message.value) return;
+
+      
+        const eventId = message.headers?.["x-event-id"]?.toString() ?? `${topic}-${partition}-${message.offset}`;
 
         try {
           switch (topic) {
@@ -109,7 +112,7 @@ export class EmailEventsConsumer implements OnModuleInit {
             }
             case TOPICS.RESERVATION_RESCHEDULED:{
               const payload = JSON.parse(message.value.toString()) as ReservationRescheduledEmailPayload;
-              await this.emailQueueProducer.enqueueReservationRescheduledEmail(payload);
+              await this.emailQueueProducer.enqueueReservationRescheduledEmail(payload, eventId);
               break;
             }
             case TOPICS.PASSWORD_RESET_REQUESTED: {
@@ -119,22 +122,22 @@ export class EmailEventsConsumer implements OnModuleInit {
             }
             case TOPICS.SUBSCRIPTION_MESSAGE_LIMIT_REACHED: {
               const payload = JSON.parse(message.value.toString()) as SubscriptionLimitReachedPayload;
-              await this.emailQueueProducer.enqueueSubscriptionLimitReachedEmail(payload);
+              await this.emailQueueProducer.enqueueSubscriptionLimitReachedEmail(payload, eventId);
               break;
             }
             case TOPICS.SUBSCRIPTION_EXPIRED: {
               const payload = JSON.parse(message.value.toString()) as SubscriptionExpiredPayload;
-              await this.emailQueueProducer.enqueueSubscriptionExpiredEmail(payload);
+              await this.emailQueueProducer.enqueueSubscriptionExpiredEmail(payload, eventId);
               break;
             }
             case TOPICS.SUBSCRIPTION_CREATED: {
               const payload = JSON.parse(message.value.toString()) as SubscriptionCreatedPayload;
-              await this.emailQueueProducer.enqueueSubscriptionCreatedEmail(payload);
+              await this.emailQueueProducer.enqueueSubscriptionCreatedEmail(payload, eventId);
               break;
             }
              case TOPICS.SUBSCRIPTION_CANCELED: {
               const payload = JSON.parse(message.value.toString()) as SubscriptionCanceledPayload;
-              await this.emailQueueProducer.enqueueSubscriptionCanceledEmail(payload);
+              await this.emailQueueProducer.enqueueSubscriptionCanceledEmail(payload, eventId);
               break;
             }
             default:

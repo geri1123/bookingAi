@@ -1,3 +1,4 @@
+import { TransactionContext } from "../../../../common/domain/transaction-context";
 import { UsageCounterEntity } from "../entities/usage-counter.entity";
 
 export interface IncrementUsageParams {
@@ -19,5 +20,5 @@ export abstract class UsageCounterRepository {
 
 
   abstract incrementIfAllowed(params: IncrementUsageParams): Promise<IncrementUsageResult>;
- abstract markLimitNotifiedIfFirstTime(businessId: string, periodStart: Date): Promise<boolean>
+ abstract markLimitNotifiedIfFirstTime(businessId: string, periodStart: Date, tx?: TransactionContext): Promise<boolean>
 }

@@ -186,7 +186,13 @@ export class OutboxRelayService implements OnModuleInit, OnModuleDestroy {
 
     const topicBatches: TopicBatch[] = Array.from(byTopic.entries()).map(([topic, rows]) => ({
       topic,
-      messages: rows.map((r) => ({ key: r.aggregate_id, value: JSON.stringify(r.payload) })),
+      // x-event-id = id unike e eventit ne outbox. Mbetet e njejta edhe nese eventi dergohet
+      // dy here, keshtu qe consumer-at mund ta njohin dublikatin.
+      messages: rows.map((r) => ({
+        key: r.aggregate_id,
+        value: JSON.stringify(r.payload),
+        headers: { "x-event-id": r.id },
+      })),
     }));
 
     // 1) Provo te gjithe batch-in njeheresh.
@@ -214,7 +220,9 @@ export class OutboxRelayService implements OnModuleInit, OnModuleDestroy {
       const event = events[i];
 
       try {
-        await this.kafkaProducer.send(event.event_type, event.aggregate_id, event.payload);
+        await this.kafkaProducer.send(event.event_type, event.aggregate_id, event.payload, {
+          "x-event-id": event.id,
+        });
       } catch (err) {
         if (isKafkaUnavailable(err)) {
           // Kafka ra ne mes: ky dhe te gjithe te mbeturit kthehen ne PENDING pa humbur riprovime.

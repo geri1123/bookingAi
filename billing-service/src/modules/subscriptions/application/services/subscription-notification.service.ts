@@ -1,59 +1,118 @@
 import { Injectable, Logger } from "@nestjs/common";
+import { Prisma } from "../../../../generated/prisma-client";
+import { PrismaService } from "../../../../infrastructure/prisma/prisma.service";
 import { SubscriptionWriteRepository } from "../../domain/repositories/subscription-write.repository";
 import { UsageCounterRepository } from "../../domain/repositories/usage-counter.repository";
 import { OutboxEventWriter } from "../../../../common/events/outbox-event-writer";
 import { EventName } from "../../../../common/events/event-name.enum";
+import { TransactionContext } from "../../../../common/domain/transaction-context";
 import { CoreServiceClient } from "../../infrastructure/http/core-service.client";
+
+// Shenimi "u njoftua" dhe eventi i email-it ruhen ne TE NJEJTIN transaction:
+// - ose ndodhin te dyja, ose asnjera;
+// - nese merrja e kontaktit nga core-service ose shkrimi i eventit deshton, shenimi
+//   kthehet mbrapsht (rollback) dhe njoftimi provohet perseri heren tjeter.
+// Nese thirresi jep `tx`, perdoret transaction-i i tij; perndryshe hapet nje i ri.
 
 @Injectable()
 export class SubscriptionNotificationService {
   private readonly logger = new Logger(SubscriptionNotificationService.name);
 
   constructor(
+    private readonly prisma: PrismaService,
     private readonly subscriptionWriteRepo: SubscriptionWriteRepository,
     private readonly usageCounterRepo: UsageCounterRepository,
     private readonly outboxWriter: OutboxEventWriter,
     private readonly coreServiceClient: CoreServiceClient,
   ) {}
 
-  async notifyLimitReachedOnce(businessId: string, periodStart: Date, messageCount: number, messageLimit: number | null) {
-    const isFirstTime = await this.usageCounterRepo.markLimitNotifiedIfFirstTime(businessId, periodStart);
-    if (!isFirstTime) return;
-    const contact = await this.coreServiceClient.getBusinessContact(businessId);
-    await this.outboxWriter.write(EventName.SUBSCRIPTION_MESSAGE_LIMIT_REACHED, businessId, {
-      businessId, businessName: contact?.businessName ?? null,
-      ownerEmail: contact?.ownerEmail ?? null, ownerFirstName: contact?.ownerFirstName ?? null,
-      messageCount, messageLimit,
+  async notifyLimitReachedOnce(
+    businessId: string,
+    periodStart: Date,
+    messageCount: number,
+    messageLimit: number | null,
+    tx?: TransactionContext,
+  ) {
+    await this.inTransaction(tx, async (t) => {
+      const isFirstTime = await this.usageCounterRepo.markLimitNotifiedIfFirstTime(businessId, periodStart, t);
+      if (!isFirstTime) return;
+      const contact = await this.coreServiceClient.getBusinessContact(businessId);
+      await this.outboxWriter.write(
+        EventName.SUBSCRIPTION_MESSAGE_LIMIT_REACHED,
+        businessId,
+        {
+          businessId,
+          businessName: contact?.businessName ?? null,
+          ownerEmail: contact?.ownerEmail ?? null,
+          ownerFirstName: contact?.ownerFirstName ?? null,
+          messageCount,
+          messageLimit,
+        },
+        t,
+      );
     });
   }
 
-  async notifyExpiredOnce(businessId: string) {
-    const isFirstTime = await this.subscriptionWriteRepo.markExpiredNotifiedIfFirstTime(businessId);
-    if (!isFirstTime) return;
-    const contact = await this.coreServiceClient.getBusinessContact(businessId);
-    await this.outboxWriter.write(EventName.SUBSCRIPTION_EXPIRED, businessId, {
-      businessId, businessName: contact?.businessName ?? null,
-      ownerEmail: contact?.ownerEmail ?? null, ownerFirstName: contact?.ownerFirstName ?? null,
+  async notifyExpiredOnce(businessId: string, tx?: TransactionContext) {
+    await this.inTransaction(tx, async (t) => {
+      const isFirstTime = await this.subscriptionWriteRepo.markExpiredNotifiedIfFirstTime(businessId, t);
+      if (!isFirstTime) return;
+      const contact = await this.coreServiceClient.getBusinessContact(businessId);
+      await this.outboxWriter.write(
+        EventName.SUBSCRIPTION_EXPIRED,
+        businessId,
+        {
+          businessId,
+          businessName: contact?.businessName ?? null,
+          ownerEmail: contact?.ownerEmail ?? null,
+          ownerFirstName: contact?.ownerFirstName ?? null,
+        },
+        t,
+      );
     });
   }
-    async notifySubscriptionCreated(businessId: string, planName: string, messageLimit: number | null) {
+
+  async notifySubscriptionCreated(businessId: string, planName: string, messageLimit: number | null) {
     const contact = await this.coreServiceClient.getBusinessContact(businessId);
     await this.outboxWriter.write(EventName.SUBSCRIPTION_CREATED, businessId, {
-      businessId, businessName: contact?.businessName ?? null,
-      ownerEmail: contact?.ownerEmail ?? null, ownerFirstName: contact?.ownerFirstName ?? null,
-      planName, messageLimit,
+      businessId,
+      businessName: contact?.businessName ?? null,
+      ownerEmail: contact?.ownerEmail ?? null,
+      ownerFirstName: contact?.ownerFirstName ?? null,
+      planName,
+      messageLimit,
     });
   }
 
   // Thirret nga SubscriptionExpiryCheckerService kur nje biznes qe kishte
-  // anuluar (autoRenew=false) bie automatikisht ne planin FREE. Perpara ketij
-  // rregullimi, ky rast s'dergonte asnje email/event - biznesi thjesht humbiste
-  // akses pa u njoftuar pse.
-  async notifyDowngradedToFree(businessId: string) {
-    const contact = await this.coreServiceClient.getBusinessContact(businessId);
-    await this.outboxWriter.write(EventName.SUBSCRIPTION_CANCELED, businessId, {
-      businessId, businessName: contact?.businessName ?? null,
-      ownerEmail: contact?.ownerEmail ?? null, ownerFirstName: contact?.ownerFirstName ?? null,
+  // anuluar (autoRenew=false) bie automatikisht ne planin FREE.
+  // Duhet thirrur brenda te njejtit transaction me ndryshimin e abonimit (tx),
+  // qe ndryshimi dhe email-i te ndodhin bashke.
+  async notifyDowngradedToFree(businessId: string, tx?: TransactionContext) {
+    await this.inTransaction(tx, async (t) => {
+      const contact = await this.coreServiceClient.getBusinessContact(businessId);
+      await this.outboxWriter.write(
+        EventName.SUBSCRIPTION_CANCELED,
+        businessId,
+        {
+          businessId,
+          businessName: contact?.businessName ?? null,
+          ownerEmail: contact?.ownerEmail ?? null,
+          ownerFirstName: contact?.ownerFirstName ?? null,
+        },
+        t,
+      );
     });
+  }
+
+  private async inTransaction(
+    tx: TransactionContext | undefined,
+    work: (tx: TransactionContext) => Promise<void>,
+  ): Promise<void> {
+    if (tx) {
+      await work(tx);
+      return;
+    }
+    await this.prisma.$transaction((t: Prisma.TransactionClient) => work(t), { timeout: 15_000 });
   }
 }

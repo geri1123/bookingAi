@@ -95,14 +95,14 @@ export class EmailQueueProducer {
   });
 }
 
-  async enqueueReservationRescheduledEmail(payload: ReservationRescheduledEmailPayload): Promise<void> {
+  async enqueueReservationRescheduledEmail(payload: ReservationRescheduledEmailPayload, eventId: string): Promise<void> {
   await this.emailQueue.add(EmailJobName.SEND_RESERVATION_RESCHEDULED_EMAIL, payload, {
     attempts: 5,
     backoff: { type: 'exponential', delay: 2000 },
     removeOnComplete: 1000,
     removeOnFail: 5000,
     
-    jobId: `reservation-rescheduled-${payload.reservationId}-${Date.now()}`,
+    jobId: `reservation-rescheduled-${payload.reservationId}-${eventId}`,
   });
 }
  async enqueuePasswordResetRequestedEmail(payload: PasswordResetEmailPayload): Promise<void> {
@@ -116,40 +116,40 @@ export class EmailQueueProducer {
   });
 }
 
- async enqueueSubscriptionLimitReachedEmail(payload: SubscriptionLimitReachedPayload): Promise<void> {
+ async enqueueSubscriptionLimitReachedEmail(payload: SubscriptionLimitReachedPayload, eventId: string): Promise<void> {
     await this.emailQueue.add(EmailJobName.SEND_SUBSCRIPTION_LIMIT_REACHED_EMAIL, payload, {
       attempts: 5,
       backoff: { type: 'exponential', delay: 2000 },
       removeOnComplete: 1000,
       removeOnFail: 5000,
-      jobId: `subscription-limit-${payload.businessId}-${Date.now()}`,
+      jobId: `subscription-limit-${payload.businessId}-${eventId}`,
     });
   }
-   async enqueueSubscriptionExpiredEmail(payload: SubscriptionExpiredPayload): Promise<void> {
+   async enqueueSubscriptionExpiredEmail(payload: SubscriptionExpiredPayload, eventId: string): Promise<void> {
     await this.emailQueue.add(EmailJobName.SEND_SUBSCRIPTION_EXPIRED_EMAIL, payload, {
       attempts: 5,
       backoff: { type: 'exponential', delay: 2000 },
       removeOnComplete: 1000,
       removeOnFail: 5000,
-      jobId: `subscription-expired-${payload.businessId}-${Date.now()}`,
+      jobId: `subscription-expired-${payload.businessId}-${eventId}`,
     });
   }
-async enqueueSubscriptionCreatedEmail(payload: SubscriptionCreatedPayload): Promise<void> {
+async enqueueSubscriptionCreatedEmail(payload: SubscriptionCreatedPayload, eventId: string): Promise<void> {
   await this.emailQueue.add(EmailJobName.SEND_SUBSCRIPTION_CREATED_EMAIL, payload, {
     attempts: 5,
     backoff: { type: 'exponential', delay: 2000 },
     removeOnComplete: 1000,
     removeOnFail: 5000,
-    jobId: `subscription-created-${payload.businessId}-${Date.now()}`,
+    jobId: `subscription-created-${payload.businessId}-${eventId}`,
   });
 }
-async enqueueSubscriptionCanceledEmail(payload: SubscriptionCanceledPayload): Promise<void> {
+async enqueueSubscriptionCanceledEmail(payload: SubscriptionCanceledPayload, eventId: string): Promise<void> {
   await this.emailQueue.add(EmailJobName.SEND_SUBSCRIPTION_CANCELED_EMAIL, payload, {
     attempts: 5,
     backoff: { type: 'exponential', delay: 2000 },
     removeOnComplete: 1000,
     removeOnFail: 5000,
-    jobId: `subscription-canceled-${payload.businessId}-${Date.now()}`,
+    jobId: `subscription-canceled-${payload.businessId}-${eventId}`,
   });
 }
 }

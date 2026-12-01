@@ -7,6 +7,8 @@ import { errorMessage } from './kafka-errors';
 export interface BatchMessage {
   key: string;
   value: string;
+  // p.sh. { "x-event-id": "<id e outbox-it>" } - consumer-at e perdorin per idempotency
+  headers?: Record<string, string>;
 }
 
 export interface TopicBatch {
@@ -32,7 +34,7 @@ export class KafkaProducerService implements OnModuleInit, OnModuleDestroy {
     });
   }
 
-  // Nese Kafka eshte poshte kur niset aplikacioni, NUK e rrezojme service-in.
+  // Nese Kafka eshte poshte kur niset aplikacioni, NUK e rrezojme core-service.
   // Eventet mbeten ne outbox dhe dergohen kur Kafka te kthehet.
   onModuleInit() {
     this.ensureConnected().catch((err) =>
@@ -59,12 +61,12 @@ export class KafkaProducerService implements OnModuleInit, OnModuleDestroy {
     return this.connecting;
   }
 
-  async send(topic: string, key: string, payload: unknown) {
+  async send(topic: string, key: string, payload: unknown, headers?: Record<string, string>) {
     await this.ensureConnected();
     await this.producer.send({
       topic,
       acks: -1, // prit derisa Kafka ta kete ruajtur mesazhin
-      messages: [{ key, value: JSON.stringify(payload) }],
+      messages: [{ key, value: JSON.stringify(payload), headers }],
     });
   }
 
@@ -76,7 +78,7 @@ export class KafkaProducerService implements OnModuleInit, OnModuleDestroy {
       acks: -1,
       topicMessages: topicBatches.map(({ topic, messages }) => ({
         topic,
-        messages: messages.map((m) => ({ key: m.key, value: m.value })),
+        messages: messages.map((m) => ({ key: m.key, value: m.value, headers: m.headers })),
       })),
     });
   }

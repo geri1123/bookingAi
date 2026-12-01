@@ -1,5 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { PrismaService } from "../../../../infrastructure/prisma/prisma.service";
+import { Prisma } from "../../../../generated/prisma-client";
+import { TransactionContext } from "../../../../common/domain/transaction-context";
 import { SubscriptionFindRepository } from "../../domain/repositories/subscription-find.repository";
 import { SubscriptionEntity } from "../../domain/entities/subscription.entity";
 import { SubscriptionMapper } from "../mappers/subscription.mapper";
@@ -23,5 +25,15 @@ export class PrismaSubscriptionFindRepository implements SubscriptionFindReposit
        where: { status: "ACTIVE", currentPeriodEnd: { lt: date } },
     });
     return rows.map(SubscriptionMapper.toDomain);
+  }
+
+  async lockById(id: string, tx: TransactionContext): Promise<SubscriptionEntity | null> {
+    const client = tx as Prisma.TransactionClient;
+    const locked = await client.$queryRaw<{ id: string }[]>`
+      SELECT id FROM subscriptions WHERE id = ${id} FOR UPDATE SKIP LOCKED
+    `;
+    if (locked.length === 0) return null;
+    const row = await client.subscription.findUnique({ where: { id } });
+    return row ? SubscriptionMapper.toDomain(row) : null;
   }
 }

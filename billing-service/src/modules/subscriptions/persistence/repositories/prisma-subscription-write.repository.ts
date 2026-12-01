@@ -28,8 +28,9 @@ export class PrismaSubscriptionWriteRepository implements SubscriptionWriteRepos
     });
     return SubscriptionMapper.toDomain(updated);
   }
-    async markExpiredNotifiedIfFirstTime(businessId: string): Promise<boolean> {
-    const rows = await this.prisma.$queryRaw<{ id: string }[]>`
+  async markExpiredNotifiedIfFirstTime(businessId: string, tx?: TransactionContext): Promise<boolean> {
+    const client = (tx as Prisma.TransactionClient | undefined) ?? this.prisma;
+    const rows = await client.$queryRaw<{ id: string }[]>`
       UPDATE subscriptions
       SET expired_notified_at = now()
       WHERE business_id = ${businessId} AND expired_notified_at IS NULL

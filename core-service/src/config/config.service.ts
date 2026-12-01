@@ -32,6 +32,11 @@ export class AppConfigService {
 get kafkaTopicReplicationFactor(): number {
   return Number(this.configService.get<number>('KAFKA_TOPIC_REPLICATION_FACTOR', 1));
 }
+  // Sa partition ka cdo topic. Me N partition, deri ne N instanca te nje service-i
+  // mund te lexojne te njejtin topic paralelisht (nje partition = nje instance).
+  get kafkaTopicPartitions(): number {
+    return Number(this.configService.get<number>('KAFKA_TOPIC_PARTITIONS', 3));
+  }
   get serviceName(): string {
     return this.configService.get<string>('SERVICE_NAME', 'unknown-service');
   }

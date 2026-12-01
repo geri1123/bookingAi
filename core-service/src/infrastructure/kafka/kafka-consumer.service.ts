@@ -13,6 +13,9 @@ const RETRY_BASE_DELAY_MS = 1_000;
 const RESTART_DELAY_MS = 5_000;
 // Mesazhet qe deshtojne te gjitha provat shkojne ne "<topic>.dlq" (dead-letter queue).
 const DLQ_SUFFIX = '.dlq';
+// Sa partition perpunon njekohesisht nje instance. Mesazhet me te njejtin key (p.sh. i njejti
+// rezervim) jane gjithmone ne te njejtin partition, keshtu qe radha e tyre ruhet.
+const PARTITIONS_CONSUMED_CONCURRENTLY = Number(process.env.KAFKA_PARTITIONS_CONSUMED_CONCURRENTLY ?? 3);
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const errorMessage = (err: unknown) => (err instanceof Error ? err.message : String(err));
@@ -98,7 +101,10 @@ export class KafkaConsumerService implements OnApplicationBootstrap, OnModuleDes
         // qe te mos humbasin eventet e derguara para se ky service te nisej per here te pare.
         fromBeginning: true,
       });
-      await consumer.run({ eachMessage: (payload) => this.handleMessage(payload) });
+      await consumer.run({
+        partitionsConsumedConcurrently: PARTITIONS_CONSUMED_CONCURRENTLY,
+        eachMessage: (payload) => this.handleMessage(payload),
+      });
       this.logger.log(`Kafka consumer running on ${this.handlers.size} topics.`);
     } catch (err) {
       this.logger.error(
