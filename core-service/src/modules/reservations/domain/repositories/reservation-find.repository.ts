@@ -9,7 +9,7 @@ export interface OverlapQuery {
 }
 
 export abstract class ReservationFindRepository {
-  abstract findById(id: string): Promise<ReservationEntity | null>;
+  abstract findById(id: string, tx?: TransactionContext): Promise<ReservationEntity | null>;
 
   abstract findOverlapping(query: OverlapQuery, tx?: TransactionContext): Promise<ReservationEntity[]>;
 
@@ -39,8 +39,7 @@ export abstract class ReservationFindRepository {
   // sakte edhe qendrime shume-ditore te filluara me pare (hotel).
   abstract findCurrentlyActive(businessId: string, at: Date): Promise<ReservationEntity[]>;
 
-  // Gjen 1 EMPLOYEE te lire direkt me 1 query SQL 
-  
+  // Gjen 1 EMPLOYEE te lire direkt me 1 query SQL
   // biznese me shume employees (20-50+). Kthen null nese ASNJE s'eshte i lire.
   abstract findFirstAvailableEmployee(
     businessId: string,

@@ -128,10 +128,10 @@ export class CreateReservationUseCase {
     const notificationEmails = await this.resolveNotificationEmails(input.businessId);
 
     const reservation = await this.prisma.$transaction(async (tx) => {
-      const lockKey = input.employeeId ?? input.resourceId ?? (needsAutoAssign ? input.businessId : undefined);
-      if (lockKey) {
-        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${lockKey})::bigint)`;
-      }
+      // Lock GJITHMONE ne nivel biznesi: auto-assign dhe zgjedhja manuale
+      // (employeeId/resourceId) duhet te presin njera-tjetren, perndryshe
+      // te dyja mund te marrin te njejtin punonjes/resource ne te njejtin slot.
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${input.businessId})::bigint)`;
 
       let resolvedEmployeeId = input.employeeId ?? null;
       let resolvedResourceId = input.resourceId ?? null;
@@ -219,7 +219,7 @@ export class CreateReservationUseCase {
           resourceId: resolvedResourceId,
           startTime: created.startTime,
           endTime: created.endTime,
-           businessTimezone: business.timezone,
+          businessTimezone: business.timezone,
         },
         tx,
       );

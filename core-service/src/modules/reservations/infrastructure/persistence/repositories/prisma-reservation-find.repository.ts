@@ -10,8 +10,9 @@ import { ReservationMapper } from "../mappers/reservation.mapper";
 export class PrismaReservationFindRepository implements ReservationFindRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  async findById(id: string): Promise<ReservationEntity | null> {
-    const raw = await this.prisma.reservation.findUnique({ where: { id } });
+  async findById(id: string, tx?: TransactionContext): Promise<ReservationEntity | null> {
+    const client = (tx as Prisma.TransactionClient | undefined) ?? this.prisma;
+    const raw = await client.reservation.findUnique({ where: { id } });
     return raw ? ReservationMapper.toDomain(raw) : null;
   }
 
