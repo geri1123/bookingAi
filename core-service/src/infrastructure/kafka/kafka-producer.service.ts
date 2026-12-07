@@ -65,7 +65,7 @@ export class KafkaProducerService implements OnModuleInit, OnModuleDestroy {
     await this.ensureConnected();
     await this.producer.send({
       topic,
-      acks: -1, // prit derisa Kafka ta kete ruajtur mesazhin
+      acks: -1, 
       messages: [{ key, value: JSON.stringify(payload), headers }],
     });
   }

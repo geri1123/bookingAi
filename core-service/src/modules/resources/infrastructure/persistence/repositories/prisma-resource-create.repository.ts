@@ -15,4 +15,11 @@ export class PrismaResourceCreateRepository implements ResourceCreateRepository 
     const created = await client.resource.create({ data: ResourceMapper.toPersistence(resource) });
     return ResourceMapper.toDomain(created);
   }
+
+  async createMany(resources: ResourceEntity[], tx?: TransactionContext): Promise<ResourceEntity[]> {
+    const client = (tx as Prisma.TransactionClient | undefined) ?? this.prisma;
+    // 1 INSERT per te gjitha rreshtat, jo 100 INSERT-e te vecanta.
+    await client.resource.createMany({ data: resources.map((r) => ResourceMapper.toPersistence(r)) });
+    return resources;
+  }
 }
