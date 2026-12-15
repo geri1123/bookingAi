@@ -1,4 +1,5 @@
 import { Injectable, HttpStatus } from "@nestjs/common";
+import { PrismaService } from "../../../../infrastructure/prisma/prisma.service";
 import { ServiceEntity, ServicePricingUnit } from "../../domain/entities/service.entity";
 import { ServiceCreateRepository } from "../../domain/repositories/service-create.repository";
 import { ServiceFindRepository } from "../../domain/repositories/service-find.repository";
@@ -21,6 +22,7 @@ export interface CreateServiceInput {
 @Injectable()
 export class CreateServiceUseCase {
   constructor(
+    private readonly prisma: PrismaService,
     private readonly serviceCreateRepo: ServiceCreateRepository,
     private readonly serviceFindRepo: ServiceFindRepository, // I RI - per countByBusiness
     private readonly outboxWriter: OutboxEventWriter,
@@ -38,13 +40,16 @@ export class CreateServiceUseCase {
     }
 
     const service = ServiceEntity.create(input);
-    const created = await this.serviceCreateRepo.create(service);
-
-    await this.outboxWriter.write(EventName.SERVICE_CREATED, service.id, {
-      businessId: service.businessId,
-      serviceId: service.id,
+    // Ne te njejtin transaction: ose ruhen te dyja (rreshti + eventi), ose asnjera.
+    return this.prisma.$transaction(async (tx) => {
+      const created = await this.serviceCreateRepo.create(service, tx);
+      await this.outboxWriter.write(
+        EventName.SERVICE_CREATED,
+        service.id,
+        { businessId: service.businessId, serviceId: service.id },
+        tx,
+      );
+      return created;
     });
-
-    return created;
   }
 }

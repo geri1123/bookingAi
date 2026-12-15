@@ -43,6 +43,11 @@ export type UsageTopup = $Result.DefaultSelection<Prisma.$UsageTopupPayload>
  * 
  */
 export type KafkaEvent = $Result.DefaultSelection<Prisma.$KafkaEventPayload>
+/**
+ * Model JobLock
+ * 
+ */
+export type JobLock = $Result.DefaultSelection<Prisma.$JobLockPayload>
 
 /**
  * Enums
@@ -271,6 +276,16 @@ export class PrismaClient<
     * ```
     */
   get kafkaEvent(): Prisma.KafkaEventDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.jobLock`: Exposes CRUD operations for the **JobLock** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more JobLocks
+    * const jobLocks = await prisma.jobLock.findMany()
+    * ```
+    */
+  get jobLock(): Prisma.JobLockDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -710,7 +725,8 @@ export namespace Prisma {
     Subscription: 'Subscription',
     UsageCounter: 'UsageCounter',
     UsageTopup: 'UsageTopup',
-    KafkaEvent: 'KafkaEvent'
+    KafkaEvent: 'KafkaEvent',
+    JobLock: 'JobLock'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -726,7 +742,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "plan" | "paddleWebhookEvent" | "subscription" | "usageCounter" | "usageTopup" | "kafkaEvent"
+      modelProps: "plan" | "paddleWebhookEvent" | "subscription" | "usageCounter" | "usageTopup" | "kafkaEvent" | "jobLock"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -1174,6 +1190,80 @@ export namespace Prisma {
           }
         }
       }
+      JobLock: {
+        payload: Prisma.$JobLockPayload<ExtArgs>
+        fields: Prisma.JobLockFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.JobLockFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobLockPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.JobLockFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobLockPayload>
+          }
+          findFirst: {
+            args: Prisma.JobLockFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobLockPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.JobLockFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobLockPayload>
+          }
+          findMany: {
+            args: Prisma.JobLockFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobLockPayload>[]
+          }
+          create: {
+            args: Prisma.JobLockCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobLockPayload>
+          }
+          createMany: {
+            args: Prisma.JobLockCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.JobLockCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobLockPayload>[]
+          }
+          delete: {
+            args: Prisma.JobLockDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobLockPayload>
+          }
+          update: {
+            args: Prisma.JobLockUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobLockPayload>
+          }
+          deleteMany: {
+            args: Prisma.JobLockDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.JobLockUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.JobLockUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobLockPayload>[]
+          }
+          upsert: {
+            args: Prisma.JobLockUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JobLockPayload>
+          }
+          aggregate: {
+            args: Prisma.JobLockAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateJobLock>
+          }
+          groupBy: {
+            args: Prisma.JobLockGroupByArgs<ExtArgs>
+            result: $Utils.Optional<JobLockGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.JobLockCountArgs<ExtArgs>
+            result: $Utils.Optional<JobLockCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -1288,6 +1378,7 @@ export namespace Prisma {
     usageCounter?: UsageCounterOmit
     usageTopup?: UsageTopupOmit
     kafkaEvent?: KafkaEventOmit
+    jobLock?: JobLockOmit
   }
 
   /* Types for Logging */
@@ -7859,6 +7950,980 @@ export namespace Prisma {
 
 
   /**
+   * Model JobLock
+   */
+
+  export type AggregateJobLock = {
+    _count: JobLockCountAggregateOutputType | null
+    _min: JobLockMinAggregateOutputType | null
+    _max: JobLockMaxAggregateOutputType | null
+  }
+
+  export type JobLockMinAggregateOutputType = {
+    name: string | null
+    lockedUntil: Date | null
+    lockedBy: string | null
+  }
+
+  export type JobLockMaxAggregateOutputType = {
+    name: string | null
+    lockedUntil: Date | null
+    lockedBy: string | null
+  }
+
+  export type JobLockCountAggregateOutputType = {
+    name: number
+    lockedUntil: number
+    lockedBy: number
+    _all: number
+  }
+
+
+  export type JobLockMinAggregateInputType = {
+    name?: true
+    lockedUntil?: true
+    lockedBy?: true
+  }
+
+  export type JobLockMaxAggregateInputType = {
+    name?: true
+    lockedUntil?: true
+    lockedBy?: true
+  }
+
+  export type JobLockCountAggregateInputType = {
+    name?: true
+    lockedUntil?: true
+    lockedBy?: true
+    _all?: true
+  }
+
+  export type JobLockAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which JobLock to aggregate.
+     */
+    where?: JobLockWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of JobLocks to fetch.
+     */
+    orderBy?: JobLockOrderByWithRelationInput | JobLockOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: JobLockWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` JobLocks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` JobLocks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned JobLocks
+    **/
+    _count?: true | JobLockCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: JobLockMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: JobLockMaxAggregateInputType
+  }
+
+  export type GetJobLockAggregateType<T extends JobLockAggregateArgs> = {
+        [P in keyof T & keyof AggregateJobLock]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateJobLock[P]>
+      : GetScalarType<T[P], AggregateJobLock[P]>
+  }
+
+
+
+
+  export type JobLockGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: JobLockWhereInput
+    orderBy?: JobLockOrderByWithAggregationInput | JobLockOrderByWithAggregationInput[]
+    by: JobLockScalarFieldEnum[] | JobLockScalarFieldEnum
+    having?: JobLockScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: JobLockCountAggregateInputType | true
+    _min?: JobLockMinAggregateInputType
+    _max?: JobLockMaxAggregateInputType
+  }
+
+  export type JobLockGroupByOutputType = {
+    name: string
+    lockedUntil: Date
+    lockedBy: string
+    _count: JobLockCountAggregateOutputType | null
+    _min: JobLockMinAggregateOutputType | null
+    _max: JobLockMaxAggregateOutputType | null
+  }
+
+  type GetJobLockGroupByPayload<T extends JobLockGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<JobLockGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof JobLockGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], JobLockGroupByOutputType[P]>
+            : GetScalarType<T[P], JobLockGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type JobLockSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    name?: boolean
+    lockedUntil?: boolean
+    lockedBy?: boolean
+  }, ExtArgs["result"]["jobLock"]>
+
+  export type JobLockSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    name?: boolean
+    lockedUntil?: boolean
+    lockedBy?: boolean
+  }, ExtArgs["result"]["jobLock"]>
+
+  export type JobLockSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    name?: boolean
+    lockedUntil?: boolean
+    lockedBy?: boolean
+  }, ExtArgs["result"]["jobLock"]>
+
+  export type JobLockSelectScalar = {
+    name?: boolean
+    lockedUntil?: boolean
+    lockedBy?: boolean
+  }
+
+  export type JobLockOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"name" | "lockedUntil" | "lockedBy", ExtArgs["result"]["jobLock"]>
+
+  export type $JobLockPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "JobLock"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      name: string
+      lockedUntil: Date
+      lockedBy: string
+    }, ExtArgs["result"]["jobLock"]>
+    composites: {}
+  }
+
+  type JobLockGetPayload<S extends boolean | null | undefined | JobLockDefaultArgs> = $Result.GetResult<Prisma.$JobLockPayload, S>
+
+  type JobLockCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<JobLockFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: JobLockCountAggregateInputType | true
+    }
+
+  export interface JobLockDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['JobLock'], meta: { name: 'JobLock' } }
+    /**
+     * Find zero or one JobLock that matches the filter.
+     * @param {JobLockFindUniqueArgs} args - Arguments to find a JobLock
+     * @example
+     * // Get one JobLock
+     * const jobLock = await prisma.jobLock.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends JobLockFindUniqueArgs>(args: SelectSubset<T, JobLockFindUniqueArgs<ExtArgs>>): Prisma__JobLockClient<$Result.GetResult<Prisma.$JobLockPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one JobLock that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {JobLockFindUniqueOrThrowArgs} args - Arguments to find a JobLock
+     * @example
+     * // Get one JobLock
+     * const jobLock = await prisma.jobLock.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends JobLockFindUniqueOrThrowArgs>(args: SelectSubset<T, JobLockFindUniqueOrThrowArgs<ExtArgs>>): Prisma__JobLockClient<$Result.GetResult<Prisma.$JobLockPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first JobLock that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {JobLockFindFirstArgs} args - Arguments to find a JobLock
+     * @example
+     * // Get one JobLock
+     * const jobLock = await prisma.jobLock.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends JobLockFindFirstArgs>(args?: SelectSubset<T, JobLockFindFirstArgs<ExtArgs>>): Prisma__JobLockClient<$Result.GetResult<Prisma.$JobLockPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first JobLock that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {JobLockFindFirstOrThrowArgs} args - Arguments to find a JobLock
+     * @example
+     * // Get one JobLock
+     * const jobLock = await prisma.jobLock.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends JobLockFindFirstOrThrowArgs>(args?: SelectSubset<T, JobLockFindFirstOrThrowArgs<ExtArgs>>): Prisma__JobLockClient<$Result.GetResult<Prisma.$JobLockPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more JobLocks that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {JobLockFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all JobLocks
+     * const jobLocks = await prisma.jobLock.findMany()
+     * 
+     * // Get first 10 JobLocks
+     * const jobLocks = await prisma.jobLock.findMany({ take: 10 })
+     * 
+     * // Only select the `name`
+     * const jobLockWithNameOnly = await prisma.jobLock.findMany({ select: { name: true } })
+     * 
+     */
+    findMany<T extends JobLockFindManyArgs>(args?: SelectSubset<T, JobLockFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$JobLockPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a JobLock.
+     * @param {JobLockCreateArgs} args - Arguments to create a JobLock.
+     * @example
+     * // Create one JobLock
+     * const JobLock = await prisma.jobLock.create({
+     *   data: {
+     *     // ... data to create a JobLock
+     *   }
+     * })
+     * 
+     */
+    create<T extends JobLockCreateArgs>(args: SelectSubset<T, JobLockCreateArgs<ExtArgs>>): Prisma__JobLockClient<$Result.GetResult<Prisma.$JobLockPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many JobLocks.
+     * @param {JobLockCreateManyArgs} args - Arguments to create many JobLocks.
+     * @example
+     * // Create many JobLocks
+     * const jobLock = await prisma.jobLock.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends JobLockCreateManyArgs>(args?: SelectSubset<T, JobLockCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many JobLocks and returns the data saved in the database.
+     * @param {JobLockCreateManyAndReturnArgs} args - Arguments to create many JobLocks.
+     * @example
+     * // Create many JobLocks
+     * const jobLock = await prisma.jobLock.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many JobLocks and only return the `name`
+     * const jobLockWithNameOnly = await prisma.jobLock.createManyAndReturn({
+     *   select: { name: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends JobLockCreateManyAndReturnArgs>(args?: SelectSubset<T, JobLockCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$JobLockPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a JobLock.
+     * @param {JobLockDeleteArgs} args - Arguments to delete one JobLock.
+     * @example
+     * // Delete one JobLock
+     * const JobLock = await prisma.jobLock.delete({
+     *   where: {
+     *     // ... filter to delete one JobLock
+     *   }
+     * })
+     * 
+     */
+    delete<T extends JobLockDeleteArgs>(args: SelectSubset<T, JobLockDeleteArgs<ExtArgs>>): Prisma__JobLockClient<$Result.GetResult<Prisma.$JobLockPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one JobLock.
+     * @param {JobLockUpdateArgs} args - Arguments to update one JobLock.
+     * @example
+     * // Update one JobLock
+     * const jobLock = await prisma.jobLock.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends JobLockUpdateArgs>(args: SelectSubset<T, JobLockUpdateArgs<ExtArgs>>): Prisma__JobLockClient<$Result.GetResult<Prisma.$JobLockPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more JobLocks.
+     * @param {JobLockDeleteManyArgs} args - Arguments to filter JobLocks to delete.
+     * @example
+     * // Delete a few JobLocks
+     * const { count } = await prisma.jobLock.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends JobLockDeleteManyArgs>(args?: SelectSubset<T, JobLockDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more JobLocks.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {JobLockUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many JobLocks
+     * const jobLock = await prisma.jobLock.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends JobLockUpdateManyArgs>(args: SelectSubset<T, JobLockUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more JobLocks and returns the data updated in the database.
+     * @param {JobLockUpdateManyAndReturnArgs} args - Arguments to update many JobLocks.
+     * @example
+     * // Update many JobLocks
+     * const jobLock = await prisma.jobLock.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more JobLocks and only return the `name`
+     * const jobLockWithNameOnly = await prisma.jobLock.updateManyAndReturn({
+     *   select: { name: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends JobLockUpdateManyAndReturnArgs>(args: SelectSubset<T, JobLockUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$JobLockPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one JobLock.
+     * @param {JobLockUpsertArgs} args - Arguments to update or create a JobLock.
+     * @example
+     * // Update or create a JobLock
+     * const jobLock = await prisma.jobLock.upsert({
+     *   create: {
+     *     // ... data to create a JobLock
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the JobLock we want to update
+     *   }
+     * })
+     */
+    upsert<T extends JobLockUpsertArgs>(args: SelectSubset<T, JobLockUpsertArgs<ExtArgs>>): Prisma__JobLockClient<$Result.GetResult<Prisma.$JobLockPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of JobLocks.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {JobLockCountArgs} args - Arguments to filter JobLocks to count.
+     * @example
+     * // Count the number of JobLocks
+     * const count = await prisma.jobLock.count({
+     *   where: {
+     *     // ... the filter for the JobLocks we want to count
+     *   }
+     * })
+    **/
+    count<T extends JobLockCountArgs>(
+      args?: Subset<T, JobLockCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], JobLockCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a JobLock.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {JobLockAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends JobLockAggregateArgs>(args: Subset<T, JobLockAggregateArgs>): Prisma.PrismaPromise<GetJobLockAggregateType<T>>
+
+    /**
+     * Group by JobLock.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {JobLockGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends JobLockGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: JobLockGroupByArgs['orderBy'] }
+        : { orderBy?: JobLockGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, JobLockGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetJobLockGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the JobLock model
+   */
+  readonly fields: JobLockFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for JobLock.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__JobLockClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the JobLock model
+   */
+  interface JobLockFieldRefs {
+    readonly name: FieldRef<"JobLock", 'String'>
+    readonly lockedUntil: FieldRef<"JobLock", 'DateTime'>
+    readonly lockedBy: FieldRef<"JobLock", 'String'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * JobLock findUnique
+   */
+  export type JobLockFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobLock
+     */
+    select?: JobLockSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobLock
+     */
+    omit?: JobLockOmit<ExtArgs> | null
+    /**
+     * Filter, which JobLock to fetch.
+     */
+    where: JobLockWhereUniqueInput
+  }
+
+  /**
+   * JobLock findUniqueOrThrow
+   */
+  export type JobLockFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobLock
+     */
+    select?: JobLockSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobLock
+     */
+    omit?: JobLockOmit<ExtArgs> | null
+    /**
+     * Filter, which JobLock to fetch.
+     */
+    where: JobLockWhereUniqueInput
+  }
+
+  /**
+   * JobLock findFirst
+   */
+  export type JobLockFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobLock
+     */
+    select?: JobLockSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobLock
+     */
+    omit?: JobLockOmit<ExtArgs> | null
+    /**
+     * Filter, which JobLock to fetch.
+     */
+    where?: JobLockWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of JobLocks to fetch.
+     */
+    orderBy?: JobLockOrderByWithRelationInput | JobLockOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for JobLocks.
+     */
+    cursor?: JobLockWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` JobLocks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` JobLocks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of JobLocks.
+     */
+    distinct?: JobLockScalarFieldEnum | JobLockScalarFieldEnum[]
+  }
+
+  /**
+   * JobLock findFirstOrThrow
+   */
+  export type JobLockFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobLock
+     */
+    select?: JobLockSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobLock
+     */
+    omit?: JobLockOmit<ExtArgs> | null
+    /**
+     * Filter, which JobLock to fetch.
+     */
+    where?: JobLockWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of JobLocks to fetch.
+     */
+    orderBy?: JobLockOrderByWithRelationInput | JobLockOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for JobLocks.
+     */
+    cursor?: JobLockWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` JobLocks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` JobLocks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of JobLocks.
+     */
+    distinct?: JobLockScalarFieldEnum | JobLockScalarFieldEnum[]
+  }
+
+  /**
+   * JobLock findMany
+   */
+  export type JobLockFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobLock
+     */
+    select?: JobLockSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobLock
+     */
+    omit?: JobLockOmit<ExtArgs> | null
+    /**
+     * Filter, which JobLocks to fetch.
+     */
+    where?: JobLockWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of JobLocks to fetch.
+     */
+    orderBy?: JobLockOrderByWithRelationInput | JobLockOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing JobLocks.
+     */
+    cursor?: JobLockWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` JobLocks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` JobLocks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of JobLocks.
+     */
+    distinct?: JobLockScalarFieldEnum | JobLockScalarFieldEnum[]
+  }
+
+  /**
+   * JobLock create
+   */
+  export type JobLockCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobLock
+     */
+    select?: JobLockSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobLock
+     */
+    omit?: JobLockOmit<ExtArgs> | null
+    /**
+     * The data needed to create a JobLock.
+     */
+    data: XOR<JobLockCreateInput, JobLockUncheckedCreateInput>
+  }
+
+  /**
+   * JobLock createMany
+   */
+  export type JobLockCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many JobLocks.
+     */
+    data: JobLockCreateManyInput | JobLockCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * JobLock createManyAndReturn
+   */
+  export type JobLockCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobLock
+     */
+    select?: JobLockSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobLock
+     */
+    omit?: JobLockOmit<ExtArgs> | null
+    /**
+     * The data used to create many JobLocks.
+     */
+    data: JobLockCreateManyInput | JobLockCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * JobLock update
+   */
+  export type JobLockUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobLock
+     */
+    select?: JobLockSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobLock
+     */
+    omit?: JobLockOmit<ExtArgs> | null
+    /**
+     * The data needed to update a JobLock.
+     */
+    data: XOR<JobLockUpdateInput, JobLockUncheckedUpdateInput>
+    /**
+     * Choose, which JobLock to update.
+     */
+    where: JobLockWhereUniqueInput
+  }
+
+  /**
+   * JobLock updateMany
+   */
+  export type JobLockUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update JobLocks.
+     */
+    data: XOR<JobLockUpdateManyMutationInput, JobLockUncheckedUpdateManyInput>
+    /**
+     * Filter which JobLocks to update
+     */
+    where?: JobLockWhereInput
+    /**
+     * Limit how many JobLocks to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * JobLock updateManyAndReturn
+   */
+  export type JobLockUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobLock
+     */
+    select?: JobLockSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobLock
+     */
+    omit?: JobLockOmit<ExtArgs> | null
+    /**
+     * The data used to update JobLocks.
+     */
+    data: XOR<JobLockUpdateManyMutationInput, JobLockUncheckedUpdateManyInput>
+    /**
+     * Filter which JobLocks to update
+     */
+    where?: JobLockWhereInput
+    /**
+     * Limit how many JobLocks to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * JobLock upsert
+   */
+  export type JobLockUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobLock
+     */
+    select?: JobLockSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobLock
+     */
+    omit?: JobLockOmit<ExtArgs> | null
+    /**
+     * The filter to search for the JobLock to update in case it exists.
+     */
+    where: JobLockWhereUniqueInput
+    /**
+     * In case the JobLock found by the `where` argument doesn't exist, create a new JobLock with this data.
+     */
+    create: XOR<JobLockCreateInput, JobLockUncheckedCreateInput>
+    /**
+     * In case the JobLock was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<JobLockUpdateInput, JobLockUncheckedUpdateInput>
+  }
+
+  /**
+   * JobLock delete
+   */
+  export type JobLockDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobLock
+     */
+    select?: JobLockSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobLock
+     */
+    omit?: JobLockOmit<ExtArgs> | null
+    /**
+     * Filter which JobLock to delete.
+     */
+    where: JobLockWhereUniqueInput
+  }
+
+  /**
+   * JobLock deleteMany
+   */
+  export type JobLockDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which JobLocks to delete
+     */
+    where?: JobLockWhereInput
+    /**
+     * Limit how many JobLocks to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * JobLock without action
+   */
+  export type JobLockDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JobLock
+     */
+    select?: JobLockSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the JobLock
+     */
+    omit?: JobLockOmit<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -7950,6 +9015,15 @@ export namespace Prisma {
   };
 
   export type KafkaEventScalarFieldEnum = (typeof KafkaEventScalarFieldEnum)[keyof typeof KafkaEventScalarFieldEnum]
+
+
+  export const JobLockScalarFieldEnum: {
+    name: 'name',
+    lockedUntil: 'lockedUntil',
+    lockedBy: 'lockedBy'
+  };
+
+  export type JobLockScalarFieldEnum = (typeof JobLockScalarFieldEnum)[keyof typeof JobLockScalarFieldEnum]
 
 
   export const SortOrder: {
@@ -8516,6 +9590,48 @@ export namespace Prisma {
     publishedAt?: DateTimeNullableWithAggregatesFilter<"KafkaEvent"> | Date | string | null
   }
 
+  export type JobLockWhereInput = {
+    AND?: JobLockWhereInput | JobLockWhereInput[]
+    OR?: JobLockWhereInput[]
+    NOT?: JobLockWhereInput | JobLockWhereInput[]
+    name?: StringFilter<"JobLock"> | string
+    lockedUntil?: DateTimeFilter<"JobLock"> | Date | string
+    lockedBy?: StringFilter<"JobLock"> | string
+  }
+
+  export type JobLockOrderByWithRelationInput = {
+    name?: SortOrder
+    lockedUntil?: SortOrder
+    lockedBy?: SortOrder
+  }
+
+  export type JobLockWhereUniqueInput = Prisma.AtLeast<{
+    name?: string
+    AND?: JobLockWhereInput | JobLockWhereInput[]
+    OR?: JobLockWhereInput[]
+    NOT?: JobLockWhereInput | JobLockWhereInput[]
+    lockedUntil?: DateTimeFilter<"JobLock"> | Date | string
+    lockedBy?: StringFilter<"JobLock"> | string
+  }, "name">
+
+  export type JobLockOrderByWithAggregationInput = {
+    name?: SortOrder
+    lockedUntil?: SortOrder
+    lockedBy?: SortOrder
+    _count?: JobLockCountOrderByAggregateInput
+    _max?: JobLockMaxOrderByAggregateInput
+    _min?: JobLockMinOrderByAggregateInput
+  }
+
+  export type JobLockScalarWhereWithAggregatesInput = {
+    AND?: JobLockScalarWhereWithAggregatesInput | JobLockScalarWhereWithAggregatesInput[]
+    OR?: JobLockScalarWhereWithAggregatesInput[]
+    NOT?: JobLockScalarWhereWithAggregatesInput | JobLockScalarWhereWithAggregatesInput[]
+    name?: StringWithAggregatesFilter<"JobLock"> | string
+    lockedUntil?: DateTimeWithAggregatesFilter<"JobLock"> | Date | string
+    lockedBy?: StringWithAggregatesFilter<"JobLock"> | string
+  }
+
   export type PlanCreateInput = {
     id?: string
     tier: $Enums.PlanTier
@@ -8951,6 +10067,48 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     processingStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     publishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type JobLockCreateInput = {
+    name: string
+    lockedUntil: Date | string
+    lockedBy: string
+  }
+
+  export type JobLockUncheckedCreateInput = {
+    name: string
+    lockedUntil: Date | string
+    lockedBy: string
+  }
+
+  export type JobLockUpdateInput = {
+    name?: StringFieldUpdateOperationsInput | string
+    lockedUntil?: DateTimeFieldUpdateOperationsInput | Date | string
+    lockedBy?: StringFieldUpdateOperationsInput | string
+  }
+
+  export type JobLockUncheckedUpdateInput = {
+    name?: StringFieldUpdateOperationsInput | string
+    lockedUntil?: DateTimeFieldUpdateOperationsInput | Date | string
+    lockedBy?: StringFieldUpdateOperationsInput | string
+  }
+
+  export type JobLockCreateManyInput = {
+    name: string
+    lockedUntil: Date | string
+    lockedBy: string
+  }
+
+  export type JobLockUpdateManyMutationInput = {
+    name?: StringFieldUpdateOperationsInput | string
+    lockedUntil?: DateTimeFieldUpdateOperationsInput | Date | string
+    lockedBy?: StringFieldUpdateOperationsInput | string
+  }
+
+  export type JobLockUncheckedUpdateManyInput = {
+    name?: StringFieldUpdateOperationsInput | string
+    lockedUntil?: DateTimeFieldUpdateOperationsInput | Date | string
+    lockedBy?: StringFieldUpdateOperationsInput | string
   }
 
   export type StringFilter<$PrismaModel = never> = {
@@ -9479,6 +10637,24 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumOutboxStatusFilter<$PrismaModel>
     _max?: NestedEnumOutboxStatusFilter<$PrismaModel>
+  }
+
+  export type JobLockCountOrderByAggregateInput = {
+    name?: SortOrder
+    lockedUntil?: SortOrder
+    lockedBy?: SortOrder
+  }
+
+  export type JobLockMaxOrderByAggregateInput = {
+    name?: SortOrder
+    lockedUntil?: SortOrder
+    lockedBy?: SortOrder
+  }
+
+  export type JobLockMinOrderByAggregateInput = {
+    name?: SortOrder
+    lockedUntil?: SortOrder
+    lockedBy?: SortOrder
   }
 
   export type SubscriptionCreateNestedManyWithoutPlanInput = {

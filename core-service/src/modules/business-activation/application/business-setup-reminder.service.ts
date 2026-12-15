@@ -3,6 +3,7 @@ import { Cron, CronExpression } from "@nestjs/schedule";
 import { BusinessFindRepository } from "../../business/domain/repositories/business-find.repository";
 import { OutboxEventWriter } from "../../../common/events/outbox-event-writer";
 import { EventName } from "../../../common/events/event-name.enum";
+import { JobLockService } from "../../../infrastructure/persistence/job-lock/job-lock.service";
 
 const REMINDER_AFTER_DAYS = 3;
 
@@ -16,10 +17,17 @@ export class BusinessSetupReminderService {
   constructor(
     private readonly businessFindRepo: BusinessFindRepository,
     private readonly outboxWriter: OutboxEventWriter,
+    private readonly jobLock: JobLockService,
   ) {}
 
+  // Vetem nje instance e ekzekuton. Pa lock, cdo instance shkruante te njejtat evente ne outbox
+  // (email-i nuk dyfishohej falë setupReminderSentAt, por puna dhe eventet po).
   @Cron(CronExpression.EVERY_DAY_AT_9AM)
   async remindIncompleteBusinesses(): Promise<void> {
+    await this.jobLock.runExclusive("business-setup-reminder", 60 * 60 * 1000, () => this.dispatchReminders());
+  }
+
+  private async dispatchReminders(): Promise<void> {
     const cutoff = new Date(Date.now() - REMINDER_AFTER_DAYS * 24 * 60 * 60 * 1000);
     let cursorId: string | undefined = undefined;
     let totalDispatched = 0;

@@ -8,11 +8,7 @@ import { EventName } from "../../../../common/events/event-name.enum";
 import { TransactionContext } from "../../../../common/domain/transaction-context";
 import { CoreServiceClient } from "../../infrastructure/http/core-service.client";
 
-// Shenimi "u njoftua" dhe eventi i email-it ruhen ne TE NJEJTIN transaction:
-// - ose ndodhin te dyja, ose asnjera;
-// - nese merrja e kontaktit nga core-service ose shkrimi i eventit deshton, shenimi
-//   kthehet mbrapsht (rollback) dhe njoftimi provohet perseri heren tjeter.
-// Nese thirresi jep `tx`, perdoret transaction-i i tij; perndryshe hapet nje i ri.
+
 
 @Injectable()
 export class SubscriptionNotificationService {
@@ -72,16 +68,27 @@ export class SubscriptionNotificationService {
     });
   }
 
-  async notifySubscriptionCreated(businessId: string, planName: string, messageLimit: number | null) {
+  // Jep `tx` qe eventi te ruhet ne te njejtin transaction me ndryshimin e abonimit.
+  async notifySubscriptionCreated(
+    businessId: string,
+    planName: string,
+    messageLimit: number | null,
+    tx?: TransactionContext,
+  ) {
     const contact = await this.coreServiceClient.getBusinessContact(businessId);
-    await this.outboxWriter.write(EventName.SUBSCRIPTION_CREATED, businessId, {
+    await this.outboxWriter.write(
+      EventName.SUBSCRIPTION_CREATED,
       businessId,
-      businessName: contact?.businessName ?? null,
-      ownerEmail: contact?.ownerEmail ?? null,
-      ownerFirstName: contact?.ownerFirstName ?? null,
-      planName,
-      messageLimit,
-    });
+      {
+        businessId,
+        businessName: contact?.businessName ?? null,
+        ownerEmail: contact?.ownerEmail ?? null,
+        ownerFirstName: contact?.ownerFirstName ?? null,
+        planName,
+        messageLimit,
+      },
+      tx,
+    );
   }
 
   // Thirret nga SubscriptionExpiryCheckerService kur nje biznes qe kishte

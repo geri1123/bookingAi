@@ -146,9 +146,12 @@ export class HandlePaddleWebhookUseCase {
 
     subscription.changePlan(plan.id, periodStart, periodEnd, true);
     subscription.setPaymentReference("paddle", paddleSubscriptionId);
-    await this.subscriptionWriteRepo.update(subscription);
-
-    await this.notificationService.notifySubscriptionCreated(businessId, plan.name, plan.messageLimit);
+    // Ndryshimi i abonimit dhe eventi i email-it ruhen bashke. Me pare ruheshin vecmas: nese
+    // procesi rrezohej mes tyre, webhook-u ngelte "i perpunuar" dhe email-i s'dilte kurre.
+    await this.prisma.$transaction(async (tx) => {
+      await this.subscriptionWriteRepo.update(subscription, tx);
+      await this.notificationService.notifySubscriptionCreated(businessId, plan.name, plan.messageLimit, tx);
+    }, { timeout: 15_000 }); // brenda ka edhe nje thirrje HTTP te core-service (kontakti i biznesit)
   }
 
   private async handleSubscriptionUpdated(

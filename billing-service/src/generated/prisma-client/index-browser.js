@@ -182,6 +182,12 @@ exports.Prisma.KafkaEventScalarFieldEnum = {
   publishedAt: 'publishedAt'
 };
 
+exports.Prisma.JobLockScalarFieldEnum = {
+  name: 'name',
+  lockedUntil: 'lockedUntil',
+  lockedBy: 'lockedBy'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -233,7 +239,8 @@ exports.Prisma.ModelName = {
   Subscription: 'Subscription',
   UsageCounter: 'UsageCounter',
   UsageTopup: 'UsageTopup',
-  KafkaEvent: 'KafkaEvent'
+  KafkaEvent: 'KafkaEvent',
+  JobLock: 'JobLock'
 };
 
 /**

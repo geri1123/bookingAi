@@ -56,8 +56,9 @@ export class EmailEventsConsumer implements OnModuleInit {
       async ({ topic, partition, message }) => {
         if (!message.value) return;
 
-      
-        const eventId = message.headers?.["x-event-id"]?.toString() ?? `${topic}-${partition}-${message.offset}`;
+        // Id unike e eventit nga outbox-i (e njejte edhe kur eventi vjen dy here).
+        // Rezerve: topic+partition+offset, unike per cdo mesazh ne Kafka.
+        const eventId = message.headers?.['x-event-id']?.toString() ?? `${topic}-${partition}-${message.offset}`;
 
         try {
           switch (topic) {
@@ -145,7 +146,9 @@ export class EmailEventsConsumer implements OnModuleInit {
           }
         } catch (err) {
           this.logger.error(`Failed to process message from ${topic}: ${getErrorMessage(err)}`);
-          throw err; // KafkaConsumerService e provon perseri (dhe ne fund e con ne DLQ)
+          // Mos e gelltit gabimin: KafkaConsumerService e provon perseri (5 here) dhe ne fund
+          // e ruan ne "<topic>.dlq". Me pare gabimi vetem logohej dhe email-i humbiste.
+          throw err;
         }
       },
     );

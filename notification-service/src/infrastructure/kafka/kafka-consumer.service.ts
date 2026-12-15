@@ -97,9 +97,10 @@ export class KafkaConsumerService implements OnApplicationBootstrap, OnModuleDes
       await consumer.connect();
       await consumer.subscribe({
         topics: [...this.handlers.keys()],
-        // Vlen vetem kur grupi s'ka ende offset te ruajtur (here e pare): lexo nga fillimi,
-        // qe te mos humbasin eventet e derguara para se ky service te nisej per here te pare.
-        fromBeginning: true,
+        // Vlen vetem kur grupi s'ka ende offset te ruajtur (here e pare). Per email-et NUK lexojme
+        // nga fillimi: perndryshe nje nisje e re do te ridergonte email-e te vjetra (verifikime,
+        // rezervime te kaluara) te gjitha eventeve qe ka ende Kafka.
+        fromBeginning: false,
       });
       await consumer.run({
         partitionsConsumedConcurrently: PARTITIONS_CONSUMED_CONCURRENTLY,

@@ -4,6 +4,7 @@ import { PrismaService } from "../../infrastructure/prisma/prisma.service";
 import { KafkaProducerService, TopicBatch } from "../../infrastructure/kafka/kafka-producer.service";
 import { errorMessage, isKafkaUnavailable } from "../../infrastructure/kafka/kafka-errors";
 import { outboxSignal } from "../../common/events/outbox-signal";
+import { JobLockService } from "../../infrastructure/persistence/job-lock/job-lock.service";
 
 // Sa here provohet nje event qe deshton per shkak te VETE eventit (jo sepse Kafka eshte poshte).
 const MAX_RETRIES = 5;
@@ -26,6 +27,18 @@ const STALE_PROCESSING_SECONDS = 5 * 60;
 
 const TX_MAX_WAIT_MS = Number(process.env.OUTBOX_TX_MAX_WAIT_MS ?? 10_000);
 const TX_TIMEOUT_MS = Number(process.env.OUTBOX_TX_TIMEOUT_MS ?? 20_000);
+
+// --- Pastrimi i tabeles (cron) ---
+// Sa kohe mbahen eventet PUBLISHED. Me shume trafik, ule (p.sh. 24) qe tabela te mos rritet pa fund.
+const PUBLISHED_RETENTION_HOURS = Number(process.env.OUTBOX_PUBLISHED_RETENTION_HOURS ?? 7 * 24);
+const FAILED_RETENTION_DAYS = Number(process.env.OUTBOX_FAILED_RETENTION_DAYS ?? 30);
+// Fshihen me copa, jo me nje DELETE gjigant: secila cope eshte transaction i shkurter,
+// nuk bllokon relay-n dhe nuk mbush WAL-in njeheresh.
+const CLEANUP_BATCH_SIZE = 5_000;
+const CLEANUP_PAUSE_MS = 100;
+// Nese ka shume per te fshire, ndalo pas kaq kohe; pjesa tjeter fshihet heren tjeter.
+const CLEANUP_TIME_BUDGET_MS = 10 * 60 * 1000;
+const CLEANUP_LOCK_TTL_MS = CLEANUP_TIME_BUDGET_MS + 5 * 60 * 1000;
 
 interface OutboxEventRow {
   id: string;
@@ -55,6 +68,7 @@ export class OutboxRelayService implements OnModuleInit, OnModuleDestroy {
   constructor(
     private readonly prisma: PrismaService,
     private readonly kafkaProducer: KafkaProducerService,
+    private readonly jobLock: JobLockService,
   ) {}
 
   onModuleInit() {
@@ -140,25 +154,39 @@ export class OutboxRelayService implements OnModuleInit, OnModuleDestroy {
   private async relayOneBatch(): Promise<BatchResult> {
     const events = await this.prisma.$transaction(
       async (tx) => {
-        // PENDING, ose PROCESSING qe ka ngelur pa u perfunduar (procesi u rrezua ne mes).
-        const rows = await tx.$queryRaw<OutboxEventRow[]>`
+        // 1) PENDING sipas rendit. Query i thjeshte qe perdor direkt indeksin (status, created_at)
+        //    dhe ndalet pas LIMIT, edhe kur ne tabele ka miliona evente ne pritje.
+        //    (Me "status = 'PENDING' OR status = 'PROCESSING'" Postgres i renditte TE GJITHA
+        //    rreshtat ne pritje para LIMIT-it, gje qe behet e ngadalte kur ka shume backlog.)
+        const pending = await tx.$queryRaw<OutboxEventRow[]>`
           SELECT id, event_type, aggregate_id, payload, retry_count
           FROM kafka_events
-          WHERE retry_count < ${MAX_RETRIES}
-            AND (
-              status = 'PENDING'
-              OR (
-                status = 'PROCESSING'
-                AND (
-                  processing_started_at IS NULL
-                  OR processing_started_at < (NOW() AT TIME ZONE 'UTC') - make_interval(secs => ${STALE_PROCESSING_SECONDS})
-                )
-              )
-            )
+          WHERE status = 'PENDING'
+            AND retry_count < ${MAX_RETRIES}
           ORDER BY created_at ASC
           LIMIT ${BATCH_SIZE}
           FOR UPDATE SKIP LOCKED
         `;
+
+        // 2) PROCESSING te ngelura (procesi u rrezua ne mes te dergimit). Jane pak, prandaj
+        //    kerkohen vetem nese ka vend te lire ne batch.
+        let stale: OutboxEventRow[] = [];
+        const remaining = BATCH_SIZE - pending.length;
+        if (remaining > 0) {
+          const staleBefore = new Date(Date.now() - STALE_PROCESSING_SECONDS * 1000);
+          stale = await tx.$queryRaw<OutboxEventRow[]>`
+            SELECT id, event_type, aggregate_id, payload, retry_count
+            FROM kafka_events
+            WHERE status = 'PROCESSING'
+              AND retry_count < ${MAX_RETRIES}
+              AND (processing_started_at IS NULL OR processing_started_at < ${staleBefore})
+            ORDER BY created_at ASC
+            LIMIT ${remaining}
+            FOR UPDATE SKIP LOCKED
+          `;
+        }
+
+        const rows = [...stale, ...pending];
 
         if (rows.length === 0) return [];
 
@@ -268,22 +296,62 @@ export class OutboxRelayService implements OnModuleInit, OnModuleDestroy {
     });
   }
 
+  // Ekzekutohet nga VETEM NJE instance (JobLockService). Te tjerat e kalojne kete ore.
   @Cron(CronExpression.EVERY_HOUR)
   async cleanupOldEvents() {
-    const publishedCutoff = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
-    const failedCutoff = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+    await this.jobLock.runExclusive("outbox-cleanup", CLEANUP_LOCK_TTL_MS, async () => {
+      const deadline = Date.now() + CLEANUP_TIME_BUDGET_MS;
+      const publishedCutoff = new Date(Date.now() - PUBLISHED_RETENTION_HOURS * 60 * 60 * 1000);
+      const failedCutoff = new Date(Date.now() - FAILED_RETENTION_DAYS * 24 * 60 * 60 * 1000);
 
-    const [publishedResult, failedResult] = await Promise.all([
-      this.prisma.kafkaEvent.deleteMany({
-        where: { status: "PUBLISHED", publishedAt: { lt: publishedCutoff } },
-      }),
-      this.prisma.kafkaEvent.deleteMany({
-        where: { status: "FAILED", createdAt: { lt: failedCutoff } },
-      }),
-    ]);
+      const published = await this.deleteInBatches(deadline, (limit) =>
+        this.prisma.$executeRaw`
+          DELETE FROM kafka_events
+          WHERE id IN (
+            SELECT id FROM kafka_events
+            WHERE status = 'PUBLISHED' AND published_at < ${publishedCutoff}
+            LIMIT ${limit}
+          )
+        `,
+      );
 
-    if (publishedResult.count > 0 || failedResult.count > 0) {
-      this.logger.log(`Cleanup: ${publishedResult.count} published, ${failedResult.count} failed events removed`);
+      const failed = await this.deleteInBatches(deadline, (limit) =>
+        this.prisma.$executeRaw`
+          DELETE FROM kafka_events
+          WHERE id IN (
+            SELECT id FROM kafka_events
+            WHERE status = 'FAILED' AND created_at < ${failedCutoff}
+            LIMIT ${limit}
+          )
+        `,
+      );
+
+      if (published > 0 || failed > 0) {
+        this.logger.log(`Cleanup: ${published} published, ${failed} failed events removed`);
+      }
+      if (Date.now() >= deadline) {
+        this.logger.warn("Cleanup arriti limitin e kohes; pjesa tjeter fshihet ne oren e ardhshme.");
+      }
+
+      // Eventet FAILED nuk u derguan kurre: duhet t'i shohe dikush para se te fshihen.
+      const failedNow = await this.prisma.kafkaEvent.count({ where: { status: "FAILED" } });
+      if (failedNow > 0) {
+        this.logger.warn(
+          `Ka ${failedNow} evente FAILED ne outbox (fshihen pas ${FAILED_RETENTION_DAYS} ditesh). Kontrolloji!`,
+        );
+      }
+    });
+  }
+
+  // Fshin me copa derisa s'ka me, ose derisa mbaron koha. Kthen sa u fshine gjithsej.
+  private async deleteInBatches(deadline: number, deleteBatch: (limit: number) => Promise<number>): Promise<number> {
+    let total = 0;
+    while (!this.stopped && Date.now() < deadline) {
+      const deleted = await deleteBatch(CLEANUP_BATCH_SIZE);
+      total += deleted;
+      if (deleted < CLEANUP_BATCH_SIZE) break;
+      await sleep(CLEANUP_PAUSE_MS);
     }
+    return total;
   }
 }

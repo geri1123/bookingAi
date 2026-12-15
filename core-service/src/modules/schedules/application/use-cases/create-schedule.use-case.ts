@@ -1,4 +1,5 @@
 import { HttpStatus, Injectable } from "@nestjs/common";
+import { PrismaService } from "../../../../infrastructure/prisma/prisma.service";
 import { ScheduleEntity } from "../../domain/entities/schedule.entity";
 import { ScheduleCreateRepository } from "../../domain/repositories/schedule-create.repository";
 import { ScheduleFindRepository } from "../../domain/repositories/schedule-find.repository";
@@ -20,6 +21,7 @@ export interface CreateScheduleInput {
 @Injectable()
 export class CreateScheduleUseCase {
   constructor(
+    private readonly prisma: PrismaService,
     private readonly scheduleCreateRepo: ScheduleCreateRepository,
     private readonly scheduleFindRepo: ScheduleFindRepository,
     private readonly employeeFindRepo: EmployeeFindRepository,
@@ -55,14 +57,16 @@ export class CreateScheduleUseCase {
       );
     }
 
-    const created = await this.scheduleCreateRepo.create(schedule);
-
-    await this.outboxWriter.write(EventName.SCHEDULE_CREATED, schedule.id, {
-      businessId: input.businessId,
-      scheduleId: schedule.id,
-      employeeId: input.employeeId,
+    // Ne te njejtin transaction: ose ruhen te dyja (rreshti + eventi), ose asnjera.
+    return this.prisma.$transaction(async (tx) => {
+      const created = await this.scheduleCreateRepo.create(schedule, tx);
+      await this.outboxWriter.write(
+        EventName.SCHEDULE_CREATED,
+        schedule.id,
+        { businessId: input.businessId, scheduleId: schedule.id, employeeId: input.employeeId },
+        tx,
+      );
+      return created;
     });
-
-    return created;
   }
 }

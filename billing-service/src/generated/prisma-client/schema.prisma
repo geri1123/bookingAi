@@ -140,7 +140,16 @@ model KafkaEvent {
   processingStartedAt DateTime? @map("processing_started_at")
   publishedAt         DateTime? @map("published_at")
 
-  @@index([status], map: "idx_kafka_events_status")
+  // Per cleanup-in: gjen shpejt eventet PUBLISHED te vjetra.
+  @@index([status, publishedAt], map: "idx_kafka_events_status_published_at")
   @@index([status, createdAt], map: "idx_kafka_events_status_created_at")
   @@map("kafka_events")
+}
+
+model JobLock {
+  name        String   @id
+  lockedUntil DateTime @map("locked_until")
+  lockedBy    String   @map("locked_by")
+
+  @@map("job_locks")
 }
