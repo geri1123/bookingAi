@@ -4,6 +4,7 @@ import { BusinessUpdateRepository } from "../../domain/repositories/business-upd
 import { BusinessEntity, BusinessType, BusinessLanguage } from "../../domain/entities/business.entity";
 import { AppException } from "../../../../common/exceptions/app.exception";
 import { BusinessErrorCode } from "../../domain/errors/business-error-codes.enum";
+import { BusinessCacheService } from "../../infrastructure/persistence/cache/business-cache.service";
 
 export interface UpdateBusinessInput {
   businessId: string;
@@ -20,6 +21,7 @@ export class UpdateBusinessUseCase {
   constructor(
     private readonly businessFindRepo: BusinessFindRepository,
     private readonly businessUpdateRepo: BusinessUpdateRepository,
+    private readonly businessCache: BusinessCacheService,
   ) {}
 
   async execute(input: UpdateBusinessInput): Promise<BusinessEntity> {
@@ -38,6 +40,11 @@ export class UpdateBusinessUseCase {
       address: input.address,
     });
 
-    return this.businessUpdateRepo.update(business);
+    const updated = await this.businessUpdateRepo.update(business);
+
+  
+    await this.businessCache.invalidate(business.id);
+
+    return updated;
   }
 }

@@ -12,6 +12,7 @@ import { FileInterceptor } from "@nestjs/platform-express";
 import { UpdateBusinessProfileImageUseCase } from "../../application/use-cases/update-bussines-profile-image.use-case";
 import { UpdateBusinessLocationUseCase } from "../../application/use-cases/update-business-location.use-case";
 import { GetBusinessMe } from "../../application/use-cases/get-business-me.use-case";
+import { BusinessCreationEligibilityService } from "../../application/services/business-creation-eligibility.service";
 
 @Controller("business")
 export class BusinessController {
@@ -22,7 +23,16 @@ export class BusinessController {
     private readonly updateLocationUseCase: UpdateBusinessLocationUseCase,
     private readonly getBusinessMeUseCase: GetBusinessMe,
     private readonly cookieService: CookieService,
+    private readonly creationEligibility: BusinessCreationEligibilityService,
   ) {}
+
+  // Frontend-i e therret para se te hape formen "Shto biznes", qe perdoruesi
+  // te mos e plotesoje formen kot. Kontrolli i vertete behet perseri te create().
+  @Get("creation-eligibility")
+  async creationEligibilityCheck(@CurrentUser() user: JwtPayload) {
+    const result = await this.creationEligibility.check(user.sub);
+    return { success: true, ...result };
+  }
 
   @Post()
   @HttpCode(HttpStatus.CREATED)

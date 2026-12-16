@@ -105,7 +105,21 @@ get kafkaTopicReplicationFactor(): number {
     }
     return key;
   }
+  get billingServiceUrl(): string {
+    return this.configService.get<string>('BILLING_SERVICE_URL', 'http://localhost:8084');
+  }
 
+  // Sa biznese FALAS mund te kete nje pronar. Per nje biznes te dyte, i pari duhet
+  // te kaloje ne plan me pagese (abonimi eshte per biznes, jo per perdorues).
+  get businessMaxFreePerOwner(): number {
+    return Number(this.configService.get<string>('BUSINESS_MAX_FREE_PER_OWNER', '1'));
+  }
+
+  // Tavan i pergjithshem kunder abuzimit (edhe kur te gjitha jane me pagese).
+  // Per nje zinxhir te madh, rrite ne .env.
+  get businessMaxPerOwner(): number {
+    return Number(this.configService.get<string>('BUSINESS_MAX_PER_OWNER', '10'));
+  }
   // I njejti sekret qe pret InternalApiKeyGuard te communication-service/ai-service
   get internalApiKey(): string {
     const key = this.configService.get<string>('INTERNAL_API_KEY');

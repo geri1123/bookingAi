@@ -23,6 +23,8 @@ import { BusinessEventsConsumer } from "./infrastructure/kafka/business-events.c
 
 // Presentation
 import { InternalSubscriptionController } from "./presentation/controllers/internal-subscription.controller";
+import { InternalPlanTiersController } from "./presentation/controllers/internal-plan-tiers.controller";
+import { GetEffectivePlanTiersService } from "./application/services/get-effective-plan-tiers.service";
 import { SubscriptionController } from "./presentation/controllers/subscription.controller";
 import { PaddleWebhookController } from "./presentation/controllers/paddle-webhook.controller";
 import { InternalApiKeyGuard } from "../../common/guards/internal-api-key.guard";
@@ -39,7 +41,12 @@ import { PurchaseMessageTopupUseCase } from "./application/use-cases/purchase-me
   // AuthLibModule duhet importuar KETU (jo vetem ne app.module) sepse
   // SubscriptionController perdor JwtAuthGuard, qe varet nga JwtStrategy.
   imports: [AuthLibModule],
-  controllers: [InternalSubscriptionController, SubscriptionController, PaddleWebhookController],
+  controllers: [
+    InternalSubscriptionController,
+    InternalPlanTiersController,
+    SubscriptionController,
+    PaddleWebhookController,
+  ],
   providers: [
     { provide: PlanFindRepository, useClass: PrismaPlanFindRepository },
     { provide: SubscriptionFindRepository, useClass: PrismaSubscriptionFindRepository },
@@ -50,6 +57,7 @@ import { PurchaseMessageTopupUseCase } from "./application/use-cases/purchase-me
     PaddleWebhookSignatureVerifier,
     SubscriptionGuardService,
     ConsumeMessageUsageService,
+    GetEffectivePlanTiersService,
     ProvisionFreeSubscriptionService,
     SubscriptionNotificationService,
     SubscriptionExpiryCheckerService,

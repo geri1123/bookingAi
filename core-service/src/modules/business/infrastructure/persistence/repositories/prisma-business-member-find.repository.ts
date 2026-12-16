@@ -1,6 +1,8 @@
 import { Injectable } from "@nestjs/common";
+import { Prisma } from "@prisma/client";
+import { TransactionContext } from "../../../../../common/domain/transaction-context";
 import { PrismaService } from "../../../../../infrastructure/prisma/prisma.service";
-import { BusinessMemberFindRepository } from "../../../domain/repositories/business-member-find.repository";
+import { BusinessMemberFindRepository, OwnedBusiness } from "../../../domain/repositories/business-member-find.repository";
 import { MembershipSummary } from "../../../domain/read-models/membership-summary";
 import { BusinessMemberEntity, BusinessMemberRole } from "../../../domain/entities/business-member.entity";
 import { BusinessMemberMapper } from "../mappers/business-member.mapper";
@@ -8,6 +10,16 @@ import { BusinessMemberMapper } from "../mappers/business-member.mapper";
 @Injectable()
 export class PrismaBusinessMemberFindRepository implements BusinessMemberFindRepository {
   constructor(private readonly prisma: PrismaService) {}
+
+  async findOwnedBusinesses(userId: string, tx?: TransactionContext): Promise<OwnedBusiness[]> {
+    const client = (tx as Prisma.TransactionClient | undefined) ?? this.prisma;
+    const rows = await client.businessMember.findMany({
+      where: { userId, role: BusinessMemberRole.OWNER },
+      select: { businessId: true, business: { select: { name: true } } },
+      orderBy: { createdAt: "asc" },
+    });
+    return rows.map((row) => ({ businessId: row.businessId, businessName: row.business.name }));
+  }
 
   async findByUserId(userId: string): Promise<MembershipSummary[]> {
     const rows = await this.prisma.businessMember.findMany({

@@ -11,6 +11,11 @@ import { EventName } from "../../../../common/events/event-name.enum";
 import { UserFindRepository } from "../../../users/domain/repositories/user-find.repository";
 import { AppException } from "../../../../common/exceptions/app.exception";
 import { BusinessErrorCode } from "../../domain/errors/business-error-codes.enum";
+import { BusinessCreationEligibilityService } from "../services/business-creation-eligibility.service";
+
+// Namespace i lock-ut (pg_advisory_xact_lock me 2 celesa int4). Hapesira me 2 celesa
+// s'perplaset me lock-et 1-celesh (bigint) te rezervimeve.
+const CREATE_BUSINESS_LOCK_NAMESPACE = 1001;
 
 export interface CreateBusinessInput {
   userId: string;
@@ -37,6 +42,7 @@ export class CreateBusinessUseCase {
     private readonly tokenService: TokenService,
     private readonly outboxWriter: OutboxEventWriter,
     private readonly userFindRepo: UserFindRepository,
+    private readonly eligibility: BusinessCreationEligibilityService,
   ) {}
 
   async execute(input: CreateBusinessInput): Promise<CreateBusinessOutput> {
@@ -58,24 +64,33 @@ export class CreateBusinessUseCase {
 
     const member = BusinessMemberEntity.create(input.userId, business.id, BusinessMemberRole.OWNER);
 
-    await this.prisma.$transaction(async (tx) => {
-      await this.businessCreateRepo.create(business, tx);
-      await this.businessMemberCreateRepo.create(member, tx);
+    await this.prisma.$transaction(
+      async (tx) => {
+        // Nje krijim biznesi per perdorues ne te njejten kohe: pa kete, 2 kerkesa
+        // paralele do kalonin te dyja kontrollin e limitit dhe do krijonin 2 biznese.
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(${CREATE_BUSINESS_LOCK_NAMESPACE}::int, hashtext(${input.userId}))`;
+        await this.eligibility.assertCanCreate(input.userId, tx);
 
-      await this.outboxWriter.write(
-        EventName.BUSINESS_CREATED,
-        business.id,
-        {
-          businessId: business.id,
-          ownerId: input.userId,
-          ownerEmail: owner?.email,
-          ownerFirstName: owner?.firstName,
-          name: business.name,
-          type: business.type,
-        },
-        tx,
-      );
-    });
+        await this.businessCreateRepo.create(business, tx);
+        await this.businessMemberCreateRepo.create(member, tx);
+
+        await this.outboxWriter.write(
+          EventName.BUSINESS_CREATED,
+          business.id,
+          {
+            businessId: business.id,
+            ownerId: input.userId,
+            ownerEmail: owner?.email,
+            ownerFirstName: owner?.firstName,
+            name: business.name,
+            type: business.type,
+          },
+          tx,
+        );
+      },
+      // Kontrolli i limitit therret billing-service (timeout 3s) brenda transaksionit.
+      { timeout: 10_000 },
+    );
 
     const tokens = await this.tokenService.issueFullToken({
       userId: input.userId,

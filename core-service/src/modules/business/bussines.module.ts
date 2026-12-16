@@ -23,6 +23,8 @@ import { BusinessCacheService } from "./infrastructure/persistence/cache/busines
 import { InternalBusinessController } from "./presentation/controllers/internal-business.controller";
 import { GetBusinessMe } from "./application/use-cases/get-business-me.use-case";
 import { UpdateBusinessUseCase } from "./application/use-cases/update-business.use-case";
+import { BusinessCreationEligibilityService } from "./application/services/business-creation-eligibility.service";
+import { BillingServiceClient } from "./infrastructure/http/billing-service.client";
 
 @Module({
   imports: [JwtModule.register({}), UsersModule],
@@ -41,6 +43,8 @@ import { UpdateBusinessUseCase } from "./application/use-cases/update-business.u
     UpdateBusinessLocationUseCase,
     GetBusinessMe,
     UpdateBusinessUseCase,
+    BusinessCreationEligibilityService,
+    BillingServiceClient,
     InternalBusinessController
   ],
   exports: [

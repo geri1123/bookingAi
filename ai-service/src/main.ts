@@ -7,6 +7,9 @@ import { AppConfigService } from "./config/config.service";
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
+ 
+  app.enableShutdownHooks();
+
   const configService = app.get(AppConfigService);
 
   app.use(cookieParser());

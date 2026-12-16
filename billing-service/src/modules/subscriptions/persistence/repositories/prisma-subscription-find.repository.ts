@@ -15,6 +15,12 @@ export class PrismaSubscriptionFindRepository implements SubscriptionFindReposit
     return row ? SubscriptionMapper.toDomain(row) : null;
   }
 
+  async findByBusinessIds(businessIds: string[]): Promise<SubscriptionEntity[]> {
+    if (businessIds.length === 0) return [];
+    const rows = await this.prisma.subscription.findMany({ where: { businessId: { in: businessIds } } });
+    return rows.map(SubscriptionMapper.toDomain);
+  }
+
   async findByExternalReference(externalReference: string): Promise<SubscriptionEntity | null> {
     const row = await this.prisma.subscription.findFirst({ where: { externalReference } });
     return row ? SubscriptionMapper.toDomain(row) : null;

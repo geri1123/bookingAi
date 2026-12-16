@@ -10,6 +10,11 @@ import { RateLimitService } from "./redis/rate-limit.service";
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
+
+  // Kur serveri ndalet (deploy, scale-down), Nest mbyll gjithcka me rregull: workers e BullMQ
+  // perfundojne email-in qe po dergojne, consumer-i del nga grupi i Kafka-s, lock-et lirohen.
+  // Pa kete, procesi vritet ne mes dhe keto gjera mbeten "te varura" derisa te skadojne.
+  app.enableShutdownHooks();
   const config = getGatewayConfig();
 
   app.enableCors({
