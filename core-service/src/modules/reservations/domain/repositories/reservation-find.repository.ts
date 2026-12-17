@@ -45,7 +45,12 @@ export abstract class ReservationFindRepository {
   // nje rezervim ekzistues, pa ditur ID-ne e tij.
   abstract findActiveByCustomer(customerId: string, businessId: string): Promise<ReservationEntity[]>;
 
-  abstract countActiveByCustomer(customerId: string, businessId: string, tx?: TransactionContext): Promise<number>;
+  // Fillimi/mbarimi i rezervimeve aktive (ne te ardhmen) te klientit — per limitet e kanaleve publike.
+  abstract findActiveSlotsByCustomer(
+    customerId: string,
+    businessId: string,
+    tx?: TransactionContext,
+  ): Promise<{ startTime: Date; endTime: Date }[]>;
 
   // Rezervime CONFIRMED qe endTime u ka kaluar - per cron-in qe i shenon
   // automatikisht COMPLETED (check-out ka ndodhur).

@@ -2,6 +2,7 @@ import { Injectable, Logger } from "@nestjs/common";
 import { CommunicationChannel } from "../../domain/repositories/conversation.repository";
 import { BookingIntentRepository } from "../../domain/repositories/booking-intent.repository";
 import { CoreServiceClient, CoreServiceError } from "../../infrastructure/http/core-service.client";
+import { describeToolError } from "./tool-error";
 
 export interface ToolExecutionContext {
   businessId: string;
@@ -90,7 +91,7 @@ export class ToolExecutorService {
         } catch (err) {
           const message = err instanceof CoreServiceError ? JSON.stringify(err.body) : String(err);
           await this.bookingIntentRepo.markFailed(intent.id, message);
-          return JSON.stringify({ success: false, error: message });
+          return JSON.stringify(describeToolError(err));
         }
       }
 
@@ -121,8 +122,7 @@ export class ToolExecutorService {
           });
           return JSON.stringify({ success: true, reservation: result?.reservation });
         } catch (err) {
-          const message = err instanceof CoreServiceError ? JSON.stringify(err.body) : String(err);
-          return JSON.stringify({ success: false, error: message });
+          return JSON.stringify(describeToolError(err));
         }
       }
 
@@ -139,15 +139,15 @@ export class ToolExecutorService {
           });
           return JSON.stringify({ success: true, reservation: result?.reservation });
         } catch (err) {
-          const message = err instanceof CoreServiceError ? JSON.stringify(err.body) : String(err);
-          return JSON.stringify({ success: false, error: message });
+          return JSON.stringify(describeToolError(err));
         }
       }
 
       return JSON.stringify({ success: false, error: `Vegel e panjohur: ${name}` });
     } catch (err) {
       this.logger.error(`Gabim gjate ekzekutimit te vegles ${name}: ${err instanceof Error ? err.message : err}`);
-      return JSON.stringify({ success: false, error: "Gabim i papritur." });
+      // P.sh. check_resource_availability me interval te gabuar: modeli merr kodin dhe si ta korrigjoje.
+      return JSON.stringify(describeToolError(err));
     }
   }
 }

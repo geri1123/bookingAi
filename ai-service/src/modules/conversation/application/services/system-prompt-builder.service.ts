@@ -78,6 +78,7 @@ export class SystemPromptBuilderService {
       ? [
           "Per dhomat dergo GJITHMONE TE NJEJTAT startTime/endTime (DATE + ORE, me offset-in e sakte) si te 'check_resource_availability' ashtu edhe te 'create_reservation' — qe dhoma qe del e lire ne kontroll te jete e lire edhe ne rezervim (p.sh. dhoma qe lirohet ne 10:00 eshte e lire per check-in ne 14:00 te se njejtes dite).",
           "Perpara 'create_reservation' konfirmo domosdo NUMRIN E NETEVE me klientin.",
+          "SHUME DHOMA: cdo 'create_reservation' rezervon VETEM 1 dhome. 'check_resource_availability' kthen dhomat e lira me 'capacity' (sa persona nxe secila). Nese personat s'nxihen ne 1 dhome, propozo disa dhoma qe i nxene (p.sh. 4 persona dhe dhomat nxene 2 → 2 dhoma × 2 persona) dhe konfirmo me klientin sa dhoma dhe si ndahen personat. Pasi klienti konfirmon, therrit 'create_reservation' NJE HERE PER CDO DHOME, njera pas tjetres, me te njejtat startTime/endTime, emer, telefon dhe serviceId, dhe me partySize = personat ne ate dhome (p.sh. 2, pastaj 2). MOS dergo kurre partySize me te madh se 'capacity' e dhomes, dhe MOS dergo resourceId — sistemi i cakton vete dhomat e lira. Ne fund thuaji klientit sa dhoma u rezervuan; nese ndonjera deshtoi, thuaj qarte cila dhe pse.",
           "ORARET: (1) Nese klienti NUK permend ore, perdor oret standarde: check-in ME OREN 14:00 dhe check-out ME OREN 10:00 — p.sh. mberrin me 11.08.2026 dhe largohet me 14.08.2026: startTime = '2026-08-11T14:00:00', endTime = '2026-08-14T10:00:00'.",
           "(2) Nese klienti thote VETE oren e mberritjes ose te largimit (p.sh. 'vij ne 11', 'iki ne 12'), perdor PIKERISHT ate ore ne vend te 14:00/10:00.",
           "(3) MBERRITJE PAS MESNATE: nese ora aktuale lokale eshte nga 00:00 deri ne 06:00 dhe klienti kerkon dhome 'per sonte'/'tani', ai po ze naten qe KA FILLUAR, jo naten e ardhshme. Atehere startTime = SOT me oren e mberritjes qe thote klienti (ose ora aktuale lokale nese thote 'tani'/'sa me shpejt'), dhe endTime = SOT me oren e largimit qe thote klienti (perndryshe 10:00). Kjo llogaritet 1 nate. P.sh. ora tani eshte '2026-08-12T00:40' dhe klienti thote 'vij ne 1, iki ne 11': startTime = '2026-08-12T01:00:00', endTime = '2026-08-12T11:00:00'. MOS e rezervo per naten e ardhshme (12→13) ne kete rast.",
@@ -121,7 +122,7 @@ export class SystemPromptBuilderService {
       "Perpara se te thrrasesh 'create_reservation', PERSERIT detajet e mbledhura dhe kerko konfirmim eksplicit nga klienti.",
       "Therrit 'create_reservation' VETEM pasi klienti te kete konfirmuar shprehimisht (p.sh. 'po', 'konfirmoj', 'ok').",
       managementInstruction,
-      "Nese diçka deshton ose s'je i sigurt, thuaj qe dikush nga stafi do te kontaktoje klientin.",
+      "Kur nje tool kthen success:false, lexo 'code' dhe 'hint': shpjegoji klientit shkurt arsyen e VERTETE (p.sh. 's'ka dhoma te lira per ato data', 'ajo ore eshte e zene') dhe propozo zgjidhjen qe thote 'hint' (ore/date/dhome tjeter, me shume dhoma, etj.). MOS e quaj 'problem teknik' kur s'eshte. Thuaj qe 'dikush nga stafi do t'ju kontaktoje' VETEM kur code eshte 'UNKNOWN' ose kur pas nje tentative tjeter prape s'e zgjidh dot.",
       `Mbaje tonin miqesor dhe te shkurter, i pershtatshem per ${channelLabel}.`,
     ].join(" ");
 

@@ -96,15 +96,20 @@ export class PrismaReservationFindRepository implements ReservationFindRepositor
     return { reservations: rows.map(ReservationMapper.toDomain), total };
   }
 
-  async countActiveByCustomer(customerId: string, businessId: string, tx?: TransactionContext): Promise<number> {
+  async findActiveSlotsByCustomer(
+    customerId: string,
+    businessId: string,
+    tx?: TransactionContext,
+  ): Promise<{ startTime: Date; endTime: Date }[]> {
     const client = (tx as Prisma.TransactionClient | undefined) ?? this.prisma;
-    return client.reservation.count({
+    return client.reservation.findMany({
       where: {
         customerId,
         businessId,
         status: { in: ["PENDING", "CONFIRMED"] },
         startTime: { gte: new Date() },
       },
+      select: { startTime: true, endTime: true },
     });
   }
 

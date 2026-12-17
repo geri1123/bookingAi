@@ -6,6 +6,7 @@ import { EventName } from "../../../../common/events/event-name.enum";
 
 import { ReservationEntity } from "../../domain/entities/reservation.entity";
 import { earliestAllowedStart } from "../../domain/policies/earliest-allowed-start";
+import { assertCustomerBookingLimits } from "../../domain/policies/customer-booking-limits";
 import { ReservationErrorCode } from "../../domain/errors/reservation-error-codes.enum";
 import { ReservationCreateRepository } from "../../domain/repositories/reservation-create.repository";
 import { ReservationFindRepository } from "../../domain/repositories/reservation-find.repository";
@@ -48,8 +49,6 @@ export interface CreateReservationInput {
   // true kur e krijon stafi nga dashboard-i (telefonate, klient qe erdhi direkt).
   createdByStaff?: boolean;
 }
-
-const MAX_ACTIVE_RESERVATIONS_PER_CUSTOMER = 3;
 
 @Injectable()
 export class CreateReservationUseCase {
@@ -183,17 +182,12 @@ export class CreateReservationUseCase {
         customer = await this.customerCreateRepo.create(newCustomer, tx);
       }
 
-      // Limiti mbron nga abuzimi ne kanalet publike (AI/WhatsApp/web). Kur rezervon vete stafi
-      // (p.sh. nje klient i rregullt qe rezervon 4 seanca me telefon), s'ka kuptim.
-      const activeCount = input.createdByStaff
-        ? 0
-        : await this.reservationFindRepo.countActiveByCustomer(customer.id, input.businessId, tx);
-      if (activeCount >= MAX_ACTIVE_RESERVATIONS_PER_CUSTOMER) {
-        throw new AppException(
-          ReservationErrorCode.TOO_MANY_ACTIVE_RESERVATIONS,
-          { field: "phone", max: MAX_ACTIVE_RESERVATIONS_PER_CUSTOMER },
-          HttpStatus.CONFLICT,
-        );
+      // Limitet mbrojne nga abuzimi ne kanalet publike (AI/WhatsApp/web): max 3 rezervime aktive,
+      // ku disa dhoma per te njejtat net (grup/familje) numerohen si 1 rezervim, dhe max 5 dhoma/vende
+      // per rezervim. Kur rezervon vete stafi (p.sh. klient i rregullt me 4 seanca) s'kane kuptim.
+      if (!input.createdByStaff) {
+        const activeSlots = await this.reservationFindRepo.findActiveSlotsByCustomer(customer.id, input.businessId, tx);
+        assertCustomerBookingLimits(activeSlots, { startTime: input.startTime, endTime });
       }
 
       const entity = ReservationEntity.create({
