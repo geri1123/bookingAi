@@ -2,35 +2,43 @@ import { CoreServiceError } from "../../infrastructure/http/core-service.client"
 
 // Kur nje vegel deshton, modeli merr KODIN e gabimit dhe nje udhezim te shkurter si t'i pergjigjet
 // klientit — qe t'i thote arsyen e VERTETE ("s'ka dhoma te lira per ato data") dhe nje zgjidhje,
-// jo "problem teknik". "Dikush nga stafi do t'ju kontaktoje" vetem per gabime vertet te papritura.
+// si nje recepsionist i vertete, jo "problem teknik" apo "sistemi...". "Dikush nga ekipi do t'ju
+// kontaktoje" vetem per gabime vertet te papritura. Udhezimet jane per modelin, s'i lexon klienti.
 const HINTS: Record<string, string> = {
   RESERVATION_SLOT_TAKEN:
-    "Ora ose vendi (dhoma/tavolina/punonjesi) s'eshte me i lire. Kontrollo perseri disponueshmerine dhe propozoji klientit alternativa REALE (ore, date ose dhome tjeter).",
-  RESERVATION_START_TIME_IN_PAST: "Ora e kerkuar ka kaluar. Kerkoji klientit nje ore ne te ardhmen.",
+    "Ajo ore/dhome/tavoline sapo eshte zene. Kontrollo perseri cfare eshte e lire dhe propozoji klientit natyrshem 1-2 alternativa reale (p.sh. 'Ajo ore sapo u zu, por kemi te lire ne 15:30 ose 16:00 — cila ju pershtatet?').",
+  RESERVATION_START_TIME_IN_PAST:
+    "Ajo ore ka kaluar. Pyete klientin me miresi per nje ore tjeter (p.sh. 'Ajo ore ka kaluar tashme — a ju pershtatet me vone sot ose neser?').",
   RESERVATION_OUTSIDE_WORKING_HOURS:
-    "Punonjesi s'punon ne ate ore. Kontrollo oraret e lira dhe propozo nje ore brenda orarit.",
+    "Ne ate ore punonjesi s'punon. Kontrollo oraret e lira dhe propozo nje ore tjeter (p.sh. 'Ne ate ore s'jemi ne pune, por kemi te lire ne ...').",
   RESERVATION_PARTY_SIZE_EXCEEDS_CAPACITY:
-    "Dhoma s'i nxe kaq persona (shiko 'details.capacity'). Ndaji personat ne me shume dhoma: nje 'create_reservation' per cdo dhome, me partySize sa nxe ajo dhome.",
+    "Dhoma s'i nxe kaq persona (shiko 'details.capacity'). Propozoji klientit me shume dhoma (p.sh. 'Dhomat tona jane per 2 persona, keshtu qe per 4 veta ju rezervojme 2 dhoma — ju pershtatet?'), pastaj nje 'create_reservation' per cdo dhome.",
   RESERVATION_TOO_MANY_ACTIVE:
-    "Klienti ka arritur numrin maksimal te rezervimeve aktive online. Shpjegoja me miresi dhe thuaj qe per rezervime te tjera mund te kontaktoje direkt biznesin.",
+    "Klienti ka arritur numrin maksimal te rezervimeve qe mund te bejme ketu. Thuaji me miresi qe per rezervime te tjera mund te na kontaktoje direkt.",
   RESERVATION_TOO_MANY_UNITS_PER_BOOKING:
-    "U arrit numri maksimal i dhomave/vendeve per nje rezervim online (shiko 'details.max'). Thuaji klientit sa u rezervuan dhe qe per me shume duhet te kontaktoje direkt biznesin.",
+    "S'mund te rezervojme me shume dhoma/vende ne kete bisede (shiko 'details.max'). Thuaji klientit sa u rezervuan dhe qe per me shume mund te na kontaktoje direkt.",
   RESERVATION_SERVICE_SELECTION_REQUIRED:
-    "Biznesi ka disa sherbime: pyet klientin cilin do dhe dergo serviceId-ne e sakte.",
-  RESERVATION_SERVICE_NOT_FOUND: "serviceId s'eshte i sakte: perdor nje ID nga lista e sherbimeve te biznesit.",
+    "Duhet te dime cilin sherbim do klienti. Pyete natyrshem (p.sh. 'Per cilin sherbim e doni rezervimin: ...?') dhe dergo serviceId-ne e sakte.",
+  RESERVATION_SERVICE_NOT_FOUND:
+    "serviceId ishte i gabuar: perdor nje ID nga lista e sherbimeve dhe provo prape, pa ia permendur klientit.",
   RESERVATION_DURATION_REQUIRED:
-    "Ky sherbim s'ka kohezgjatje fikse: dergo edhe endTime (pyet klientin sa do te zgjase).",
-  RESERVATION_INVALID_TIME_RANGE: "Mbarimi duhet te jete pas fillimit: kontrollo startTime dhe endTime.",
-  EMPLOYEE_NOT_FOUND: "employeeId s'eshte i sakte: riprovo pa employeeId, sistemi e zgjedh vete punonjesin e lire.",
-  RESOURCE_NOT_FOUND: "resourceId s'eshte i sakte: riprovo pa resourceId, sistemi e zgjedh vete dhomen/tavolinen e lire.",
-  RESERVATION_NOT_FOUND: "Rezervimi s'u gjet per kete numer telefoni: kontrollo me 'find_customer_reservations'.",
-  RESERVATION_ALREADY_CANCELLED: "Ky rezervim eshte anuluar tashme.",
-  RESERVATION_ALREADY_COMPLETED: "Ky rezervim ka perfunduar, s'mund te ndryshohet.",
-  RESERVATION_SAME_TIME_AS_CURRENT: "Ora e re eshte e njejte me ate aktuale: pyet klientin per oren e re.",
+    "Per kete sherbim duhet te dime sa do te zgjase. Pyete klientin (p.sh. 'Sa kohe ju duhet afersisht?') dhe dergo edhe endTime.",
+  RESERVATION_INVALID_TIME_RANGE:
+    "Ora e mbarimit doli para fillimit: rregullo startTime/endTime dhe provo prape, ose sqaro oret me klientin.",
+  EMPLOYEE_NOT_FOUND:
+    "employeeId ishte i gabuar: provo prape pa employeeId (punonjesi i lire caktohet automatikisht), pa ia permendur klientit.",
+  RESOURCE_NOT_FOUND:
+    "resourceId ishte i gabuar: provo prape pa resourceId (dhoma/tavolina e lire caktohet automatikisht), pa ia permendur klientit.",
+  RESERVATION_NOT_FOUND:
+    "S'gjetem rezervim me kete numer. Kontrollo me 'find_customer_reservations' dhe, nese s'ka, thuaji klientit natyrshem qe s'po e gjejme rezervimin me kete numer.",
+  RESERVATION_ALREADY_CANCELLED: "Ky rezervim eshte anuluar tashme: thuaja klientit natyrshem.",
+  RESERVATION_ALREADY_COMPLETED: "Ky rezervim ka perfunduar tashme, s'mund te ndryshohet: thuaja klientit natyrshem.",
+  RESERVATION_SAME_TIME_AS_CURRENT: "Ora e re eshte e njejta me ate qe ka: pyete klientin per oren qe do.",
   VALIDATION_FAILED:
-    "Disa te dhena jane te pavlefshme (shiko 'fields'). P.sh. telefoni duhet te kete 6-15 shifra, emri te pakten 2 shkronja. Kerkoji klientit t'i korrigjoje.",
-  REJECTED: "Sistemi e refuzoi kerkesen. Shpjegoji klientit shkurt dhe propozo nje alternative.",
-  UNKNOWN: "Gabim teknik i papritur. Thuaji klientit qe dikush nga stafi do ta kontaktoje.",
+    "Disa te dhena s'jane te sakta (shiko 'fields'), p.sh. numri i telefonit duhet 6-15 shifra ose emri mungon. Kerkoja klientit natyrshem (p.sh. 'Me konfirmoni ju lutem numrin e telefonit?'), pa permendur 'te dhena te pavlefshme'.",
+  REJECTED: "Rezervimi s'u pranua. Shpjegoji klientit natyrshem arsyen me te mundshme dhe propozo nje alternative.",
+  UNKNOWN:
+    "Dicka s'shkoi si duhet nga ana jone. Kerko ndjese natyrshem dhe thuaj qe dikush nga ekipi do ta kontaktoje se shpejti (pa permendur 'problem teknik').",
 };
 
 export interface ToolErrorResult {
