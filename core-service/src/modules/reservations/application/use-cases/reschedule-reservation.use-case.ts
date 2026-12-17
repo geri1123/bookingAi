@@ -5,6 +5,7 @@ import { OutboxEventWriter } from "../../../../common/events/outbox-event-writer
 import { EventName } from "../../../../common/events/event-name.enum";
 
 import { ReservationEntity } from "../../domain/entities/reservation.entity";
+import { earliestAllowedStart } from "../../domain/policies/earliest-allowed-start";
 import { ReservationErrorCode } from "../../domain/errors/reservation-error-codes.enum";
 import { ReservationFindRepository } from "../../domain/repositories/reservation-find.repository";
 import { ReservationUpdateRepository } from "../../domain/repositories/reservation-update.repository";
@@ -106,7 +107,13 @@ export class RescheduleReservationUseCase {
       const previousStartTime = reservation.startTime;
       const previousEndTime = reservation.endTime;
 
-      reservation.reschedule(input.startTime, newEndTime);
+      // Si te krijimi: hoteli pranon zhvendosjen per sonte edhe pas ores 14:00.
+      reservation.reschedule(input.startTime, newEndTime, {
+        earliestStart: earliestAllowedStart({
+          pricingUnit: service?.pricingUnit,
+          timeZone: business?.timezone ?? "UTC",
+        }),
+      });
       const updated = await this.reservationUpdateRepo.update(reservation, tx);
 
       // Outbox brenda te njejtit transaksion: ose ruhen te dyja, ose asnjera.

@@ -20,7 +20,7 @@ import { EmployeeAutoAssignService } from "./application/services/employee-auto-
 import { ResourceAutoAssignService } from "./application/services/resource-auto-assign.service";
 import { NotificationRecipientsService } from "./application/services/notification-recipients.service";
 import { ReservationCompletionCheckerService } from "./application/services/reservation-completion-checker.service";
-
+import { GetReservationsSummaryUseCase } from "./application/use-cases/get-reservations-summary.use-case";
 import { PublicReservationController } from "./presentation/controllers/public-reservation.controller";
 import { ReservationController } from "./presentation/controllers/reservation.controller";
 
@@ -51,6 +51,7 @@ import { UsersModule } from "../users/users.module";
     ListReservationsUseCase,
     FindCustomerReservationsUseCase,
     RescheduleReservationUseCase,
+    GetReservationsSummaryUseCase
   ],
   exports: [ReservationFindRepository],
 })

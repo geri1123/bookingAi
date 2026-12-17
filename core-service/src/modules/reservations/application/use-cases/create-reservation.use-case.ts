@@ -5,6 +5,7 @@ import { OutboxEventWriter } from "../../../../common/events/outbox-event-writer
 import { EventName } from "../../../../common/events/event-name.enum";
 
 import { ReservationEntity } from "../../domain/entities/reservation.entity";
+import { earliestAllowedStart } from "../../domain/policies/earliest-allowed-start";
 import { ReservationErrorCode } from "../../domain/errors/reservation-error-codes.enum";
 import { ReservationCreateRepository } from "../../domain/repositories/reservation-create.repository";
 import { ReservationFindRepository } from "../../domain/repositories/reservation-find.repository";
@@ -44,6 +45,8 @@ export interface CreateReservationInput {
   partySize?: number;
   startTime: Date;
   endTime?: Date;
+  // true kur e krijon stafi nga dashboard-i (telefonate, klient qe erdhi direkt).
+  createdByStaff?: boolean;
 }
 
 const MAX_ACTIVE_RESERVATIONS_PER_CUSTOMER = 3;
@@ -180,7 +183,11 @@ export class CreateReservationUseCase {
         customer = await this.customerCreateRepo.create(newCustomer, tx);
       }
 
-      const activeCount = await this.reservationFindRepo.countActiveByCustomer(customer.id, input.businessId, tx);
+      // Limiti mbron nga abuzimi ne kanalet publike (AI/WhatsApp/web). Kur rezervon vete stafi
+      // (p.sh. nje klient i rregullt qe rezervon 4 seanca me telefon), s'ka kuptim.
+      const activeCount = input.createdByStaff
+        ? 0
+        : await this.reservationFindRepo.countActiveByCustomer(customer.id, input.businessId, tx);
       if (activeCount >= MAX_ACTIVE_RESERVATIONS_PER_CUSTOMER) {
         throw new AppException(
           ReservationErrorCode.TOO_MANY_ACTIVE_RESERVATIONS,
@@ -198,6 +205,13 @@ export class CreateReservationUseCase {
         partySize: input.partySize ?? null,
         startTime: input.startTime,
         endTime,
+      }, {
+        // Hoteli pranon check-in-in e sotem gjate gjithe dites; stafi deri 24 ore mbrapa.
+        earliestStart: earliestAllowedStart({
+          pricingUnit: service.pricingUnit,
+          timeZone: business.timezone,
+          createdByStaff: input.createdByStaff,
+        }),
       });
 
       const created = await this.reservationCreateRepo.create(entity, tx);
@@ -220,6 +234,8 @@ export class CreateReservationUseCase {
           startTime: created.startTime,
           endTime: created.endTime,
           businessTimezone: business.timezone,
+          // Qe njoftimet te dallojne rezervimin e bere nga vete stafi (p.sh. pa email "rezervim i ri" per ta).
+          createdByStaff: input.createdByStaff ?? false,
         },
         tx,
       );

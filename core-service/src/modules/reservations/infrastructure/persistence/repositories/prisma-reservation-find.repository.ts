@@ -5,6 +5,19 @@ import { OverlapQuery, ReservationFindRepository } from "../../../domain/reposit
 import { ReservationEntity } from "../../../domain/entities/reservation.entity";
 import { TransactionContext } from "../../../../../common/domain/transaction-context";
 import { ReservationMapper } from "../mappers/reservation.mapper";
+import {
+  ReservationListFilter,
+  ReservationListItem,
+  ReservationSummaryCounts,
+} from "../../../domain/read-models/reservation-list-item";
+import { ReservationStatus } from "../../../domain/entities/reservation.entity";
+
+const LIST_ITEM_INCLUDE = {
+  customer: { select: { id: true, name: true, phone: true, email: true } },
+  service: { select: { id: true, name: true } },
+  resource: { select: { id: true, name: true, type: true } },
+  employee: { select: { id: true, name: true } },
+} satisfies Prisma.ReservationInclude;
 
 @Injectable()
 export class PrismaReservationFindRepository implements ReservationFindRepository {
@@ -103,6 +116,76 @@ export class PrismaReservationFindRepository implements ReservationFindRepositor
       },
     });
     return rows.map(ReservationMapper.toDomain);
+  }
+
+  async listDetailed(filter: ReservationListFilter): Promise<{ items: ReservationListItem[]; total: number }> {
+    const search = filter.search?.trim();
+
+    const where: Prisma.ReservationWhereInput = {
+      businessId: filter.businessId,
+      ...(filter.from || filter.to
+        ? { startTime: { ...(filter.from ? { gte: filter.from } : {}), ...(filter.to ? { lte: filter.to } : {}) } }
+        : {}),
+      ...(filter.statuses?.length ? { status: { in: filter.statuses } } : {}),
+      ...(search
+        ? {
+            customer: {
+              OR: [
+                { name: { contains: search, mode: "insensitive" } },
+                { phone: { contains: search.replace(/\s+/g, "") } },
+              ],
+            },
+          }
+        : {}),
+    };
+
+    const [rows, total] = await Promise.all([
+      this.prisma.reservation.findMany({
+        where,
+        include: LIST_ITEM_INCLUDE,
+        // id si renditje e dyte: faqosja (offset) mbetet e qendrueshme kur 2 rezervime kane te njejten ore.
+        orderBy: [{ startTime: filter.order }, { id: "asc" }],
+        take: filter.limit,
+        skip: filter.offset,
+      }),
+      this.prisma.reservation.count({ where }),
+    ]);
+
+    const items: ReservationListItem[] = rows.map((row) => ({
+      ...ReservationMapper.toDomain(row).toPersistence(),
+      customer: row.customer,
+      service: row.service,
+      resource: row.resource,
+      employee: row.employee,
+    }));
+
+    return { items, total };
+  }
+
+  async countSummary(
+    businessId: string,
+    todayStart: Date,
+    todayEnd: Date,
+    now: Date,
+  ): Promise<ReservationSummaryCounts> {
+    const today = { businessId, startTime: { gte: todayStart, lte: todayEnd } };
+
+    const [todayCount, upcoming, inHouse, cancelledToday] = await Promise.all([
+      this.prisma.reservation.count({ where: { ...today, status: { not: ReservationStatus.CANCELLED } } }),
+      this.prisma.reservation.count({
+        where: {
+          businessId,
+          startTime: { gte: now },
+          status: { in: [ReservationStatus.PENDING, ReservationStatus.CONFIRMED] },
+        },
+      }),
+      this.prisma.reservation.count({
+        where: { businessId, status: ReservationStatus.CONFIRMED, startTime: { lte: now }, endTime: { gte: now } },
+      }),
+      this.prisma.reservation.count({ where: { ...today, status: ReservationStatus.CANCELLED } }),
+    ]);
+
+    return { today: todayCount, upcoming, inHouse, cancelledToday };
   }
 
   async findCurrentlyActive(businessId: string, at: Date): Promise<ReservationEntity[]> {

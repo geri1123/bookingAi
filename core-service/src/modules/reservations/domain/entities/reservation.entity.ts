@@ -41,7 +41,9 @@ export interface NewReservationProps {
 export class ReservationEntity {
   private constructor(private props: ReservationProps) {}
 
-  static create(props: NewReservationProps): ReservationEntity {
+  // earliestStart: fillimi me i hershem i lejuar (shih earliestAllowedStart). Pa te = tani:
+  // s'pranohet asnje ore e kaluar.
+  static create(props: NewReservationProps, options: { earliestStart?: Date } = {}): ReservationEntity {
     if (!(props.startTime instanceof Date) || !(props.endTime instanceof Date)) {
       throw new AppException(ReservationErrorCode.INVALID_TIME_RANGE, { field: "startTime/endTime" }, HttpStatus.BAD_REQUEST);
     }
@@ -50,7 +52,7 @@ export class ReservationEntity {
       throw new AppException(ReservationErrorCode.INVALID_TIME_RANGE, { field: "endTime" }, HttpStatus.BAD_REQUEST);
     }
 
-    if (props.startTime.getTime() < Date.now()) {
+    if (props.startTime.getTime() < (options.earliestStart ?? new Date()).getTime()) {
       throw new AppException(ReservationErrorCode.START_TIME_IN_PAST, { field: "startTime" }, HttpStatus.BAD_REQUEST);
     }
 
@@ -97,7 +99,7 @@ export class ReservationEntity {
   }
 
 
-  reschedule(newStartTime: Date, newEndTime: Date): void {
+  reschedule(newStartTime: Date, newEndTime: Date, options: { earliestStart?: Date } = {}): void {
     if (this.props.status === ReservationStatus.CANCELLED) {
       throw new AppException(ReservationErrorCode.ALREADY_CANCELLED, { field: "status" }, HttpStatus.CONFLICT);
     }
@@ -110,7 +112,7 @@ export class ReservationEntity {
     if (newStartTime >= newEndTime) {
       throw new AppException(ReservationErrorCode.INVALID_TIME_RANGE, { field: "endTime" }, HttpStatus.BAD_REQUEST);
     }
-    if (newStartTime.getTime() < Date.now()) {
+    if (newStartTime.getTime() < (options.earliestStart ?? new Date()).getTime()) {
       throw new AppException(ReservationErrorCode.START_TIME_IN_PAST, { field: "startTime" }, HttpStatus.BAD_REQUEST);
     }
     this.props.startTime = newStartTime;

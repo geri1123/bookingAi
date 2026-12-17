@@ -44,7 +44,7 @@ export class BusinessController {
   ) {
     const rememberMe = user.rememberMe ?? false;
 
-    const result = await this.createBusinessUseCase.execute({
+       const result = await this.createBusinessUseCase.execute({
       userId: user.sub,
       rememberMe,
       name: dto.name,
@@ -52,8 +52,8 @@ export class BusinessController {
       language: dto.language,
       email: dto.email,
       address: dto.address,
+      timezone: dto.timezone,
     });
-
     const shouldAutoLogin = user.type === "pre-auth";
 
     if (!shouldAutoLogin) {

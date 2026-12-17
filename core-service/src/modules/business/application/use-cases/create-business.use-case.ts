@@ -26,6 +26,7 @@ export interface CreateBusinessInput {
   phone?: string;
   email: string;  
   address?: string;
+  timezone?: string;
 }
 export interface CreateBusinessOutput {
   businessId: string;
@@ -60,6 +61,7 @@ export class CreateBusinessUseCase {
       phone: input.phone,
       email: input.email,
       address: input.address,
+      timezone: input.timezone,
     });
 
     const member = BusinessMemberEntity.create(input.userId, business.id, BusinessMemberRole.OWNER);

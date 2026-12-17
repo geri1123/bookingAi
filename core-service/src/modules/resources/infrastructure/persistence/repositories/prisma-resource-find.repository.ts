@@ -41,8 +41,13 @@ export class PrismaResourceFindRepository implements ResourceFindRepository {
     tx?: TransactionContext,
   ): Promise<ResourceEntity | null> {
     const client = (tx as Prisma.TransactionClient | undefined) ?? this.prisma;
- 
-   
+
+    // service_id NULL = tavoline/dhome e pergjithshme, vlen per cdo sherbim.
+    // Renditja:
+    //  1) ato te lidhura me kete sherbim, para te pergjithshmeve;
+    //  2) me partySize: ato qe e nxene grupin, nga me e vogla (s'humbet tavolina 8-veshe per 2 veta);
+    //     nese asnje s'e nxe (TABLE lejohet), merret me e madhja;
+    //  3) pastaj rastesisht, qe ngarkesa te shperndahet.
     const rows = await client.$queryRaw<
       { id: string; businessId: string; name: string; type: string; capacity: number; serviceId: string | null }[]
     >`
@@ -50,7 +55,7 @@ export class PrismaResourceFindRepository implements ResourceFindRepository {
       FROM resources r
       WHERE r.business_id = ${businessId}
         ${minCapacity ? Prisma.sql`AND (r.type != 'ROOM' OR r.capacity >= ${minCapacity})` : Prisma.empty}
-        ${serviceId ? Prisma.sql`AND r.service_id = ${serviceId}` : Prisma.empty}
+        ${serviceId ? Prisma.sql`AND (r.service_id = ${serviceId} OR r.service_id IS NULL)` : Prisma.empty}
         AND NOT EXISTS (
           SELECT 1 FROM reservations res
           WHERE res.resource_id = r.id
@@ -58,7 +63,12 @@ export class PrismaResourceFindRepository implements ResourceFindRepository {
             AND res.start_time < ${endTime}
             AND res.end_time > ${startTime}
         )
-      ORDER BY random()
+      ORDER BY
+        (r.service_id IS NULL),
+        ${minCapacity
+          ? Prisma.sql`(r.capacity < ${minCapacity}), CASE WHEN r.capacity >= ${minCapacity} THEN r.capacity ELSE -r.capacity END,`
+          : Prisma.empty}
+        random()
       LIMIT 1
     `;
  

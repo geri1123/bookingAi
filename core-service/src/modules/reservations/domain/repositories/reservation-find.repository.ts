@@ -1,5 +1,10 @@
 import { ReservationEntity } from "../entities/reservation.entity";
 import { TransactionContext } from "../../../../common/domain/transaction-context";
+import {
+  ReservationListFilter,
+  ReservationListItem,
+  ReservationSummaryCounts,
+} from "../read-models/reservation-list-item";
 
 export interface OverlapQuery {
   employeeId?: string | null;
@@ -22,6 +27,18 @@ export abstract class ReservationFindRepository {
     limit?: number,
     offset?: number,
   ): Promise<{ reservations: ReservationEntity[]; total: number }>;
+
+  // Per dashboard-in: rezervimet me emrin/telefonin e klientit, sherbimin, burimin dhe stafin,
+  // me filtra (data, statuse, kerkim) dhe renditje.
+  abstract listDetailed(filter: ReservationListFilter): Promise<{ items: ReservationListItem[]; total: number }>;
+
+  // Numrat per kartat lart ne faqen e rezervimeve.
+  abstract countSummary(
+    businessId: string,
+    todayStart: Date,
+    todayEnd: Date,
+    now: Date,
+  ): Promise<ReservationSummaryCounts>;
 
   // Rezervimet AKTIVE (jo CANCELLED/COMPLETED, ne te ardhmen) te nje klienti te caktuar —
   // perdoret p.sh. kur klienti shkruan nga WhatsApp/Instagram dhe do te ndryshoje/anuloje

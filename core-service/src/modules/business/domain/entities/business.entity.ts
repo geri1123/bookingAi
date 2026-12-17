@@ -3,6 +3,7 @@ import { randomUUID } from "crypto";
 import { AppException } from "../../../../common/exceptions/app.exception";
 import { BusinessErrorCode } from "../errors/business-error-codes.enum";
 import { HttpStatus } from "@nestjs/common";
+import { isValidTimeZone } from "../../../../common/utils/time";
 
 export enum BusinessType {
   RESTAURANT = "RESTAURANT",
@@ -68,6 +69,8 @@ export interface NewBusinessProps {
   profileImagePublicId?: string | null;
   latitude?: number | null;
   longitude?: number | null;
+  // Timezone-i i browser-it ne momentin e krijimit (p.sh. "Europe/Tirane").
+  timezone?: string | null;
 }
 const MIN_NAME_LENGTH = 2;
 const DEFAULT_TIMEZONE = "UTC";
@@ -95,10 +98,14 @@ export class BusinessEntity {
     latitude: props.latitude ?? null,
     longitude: props.longitude ?? null,
 
+    // 1) nga lokacioni ne harte (me i sakti), 2) nga browser-i i pronarit, 3) UTC.
+    // Kur me vone vendoset lokacioni, updateLocation() e rillogarit nga harta.
     timezone:
       props.latitude != null && props.longitude != null
         ? BusinessEntity.lookupTimezone(props.latitude, props.longitude)
-        : DEFAULT_TIMEZONE,
+        : props.timezone && isValidTimeZone(props.timezone)
+          ? props.timezone
+          : DEFAULT_TIMEZONE,
 
     createdAt: now,
     updatedAt: now,
