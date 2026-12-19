@@ -22,7 +22,7 @@ export class SendSubscriptionExpiredEmailHandler {
     const html = buildSubscriptionExpiredEmailHtml({
       ownerFirstName: payload.ownerFirstName ?? "atje",
       businessName: payload.businessName ?? "biznesi juaj",
-      billingUrl: `${this.config.clientBaseUrl}/dashboard/billing`,
+      billingUrl: `${this.config.clientBaseUrl}/dashboard/settings/billing`,
     });
 
     await this.emailSender.send({

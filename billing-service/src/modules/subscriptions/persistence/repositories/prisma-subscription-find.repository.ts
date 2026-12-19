@@ -2,7 +2,10 @@ import { Injectable } from "@nestjs/common";
 import { PrismaService } from "../../../../infrastructure/prisma/prisma.service";
 import { Prisma } from "../../../../generated/prisma-client";
 import { TransactionContext } from "../../../../common/domain/transaction-context";
-import { SubscriptionFindRepository } from "../../domain/repositories/subscription-find.repository";
+import {
+  EndingSoonSubscription,
+  SubscriptionFindRepository,
+} from "../../domain/repositories/subscription-find.repository";
 import { SubscriptionEntity } from "../../domain/entities/subscription.entity";
 import { SubscriptionMapper } from "../mappers/subscription.mapper";
 
@@ -31,6 +34,35 @@ export class PrismaSubscriptionFindRepository implements SubscriptionFindReposit
        where: { status: "ACTIVE", currentPeriodEnd: { lt: date } },
     });
     return rows.map(SubscriptionMapper.toDomain);
+  }
+
+  async findEndingSoonWithoutReminder(from: Date, until: Date): Promise<EndingSoonSubscription[]> {
+    const rows = await this.prisma.subscription.findMany({
+      where: {
+        status: "ACTIVE",
+        autoRenew: false,
+        currentPeriodEnd: { gt: from, lte: until },
+        plan: { tier: { not: "FREE" } },
+      },
+      select: {
+        id: true,
+        businessId: true,
+        currentPeriodEnd: true,
+        expiryReminderSentFor: true,
+        plan: { select: { name: true } },
+      },
+      orderBy: { currentPeriodEnd: "asc" },
+    });
+
+    // Kujtesa ruhet per nje fund periudhe te caktuar: nese periudha ndryshoi, dergohet perseri.
+    return rows
+      .filter((row) => row.expiryReminderSentFor?.getTime() !== row.currentPeriodEnd.getTime())
+      .map((row) => ({
+        id: row.id,
+        businessId: row.businessId,
+        planName: row.plan.name,
+        currentPeriodEnd: row.currentPeriodEnd,
+      }));
   }
 
   async lockById(id: string, tx: TransactionContext): Promise<SubscriptionEntity | null> {

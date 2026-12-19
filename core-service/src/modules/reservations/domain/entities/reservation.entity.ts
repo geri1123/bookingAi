@@ -17,7 +17,10 @@ export interface ReservationProps {
   businessId: string;
   customerId: string;
   serviceId: string;
+  // Tavolina/dhoma kryesore.
   resourceId: string | null;
+  // Tavolinat e tjera te bashkuara per te njejtin grup (p.sh. 16 veta = 4 tavolina).
+  extraResourceIds: string[];
   employeeId: string | null;
   partySize: number | null;
   startTime: Date;
@@ -32,6 +35,7 @@ export interface NewReservationProps {
   customerId: string;
   serviceId: string;
   resourceId?: string | null;
+  extraResourceIds?: string[];
   employeeId?: string | null;
   partySize?: number | null;
   startTime: Date;
@@ -66,6 +70,7 @@ export class ReservationEntity {
       customerId: props.customerId,
       serviceId: props.serviceId,
       resourceId: props.resourceId ?? null,
+      extraResourceIds: [...new Set(props.extraResourceIds ?? [])].filter((id) => id !== props.resourceId),
       employeeId: props.employeeId ?? null,
       partySize: props.partySize ?? null,
       startTime: props.startTime,
@@ -124,6 +129,11 @@ export class ReservationEntity {
   get customerId() { return this.props.customerId; }
   get serviceId() { return this.props.serviceId; }
   get resourceId() { return this.props.resourceId; }
+  get extraResourceIds() { return this.props.extraResourceIds; }
+  // Te gjitha tavolinat/dhomat e rezervimit, kryesorja e para.
+  get resourceIds(): string[] {
+    return this.props.resourceId ? [this.props.resourceId, ...this.props.extraResourceIds] : [...this.props.extraResourceIds];
+  }
   get employeeId() { return this.props.employeeId; }
   get partySize() { return this.props.partySize; }
   get startTime() { return this.props.startTime; }
@@ -133,6 +143,6 @@ export class ReservationEntity {
   get updatedAt() { return this.props.updatedAt; }
 
   toPersistence(): ReservationProps {
-    return { ...this.props };
+    return { ...this.props, extraResourceIds: [...this.props.extraResourceIds] };
   }
 }

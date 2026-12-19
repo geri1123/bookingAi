@@ -43,7 +43,11 @@ export interface CreateReservationInput {
   serviceId?: string;
   employeeId?: string;
   resourceId?: string;
+  // Disa tavolina/dhoma njeheresh (stafi i zgjedh vete, p.sh. bashkon 4 tavolina per nje grup).
+  resourceIds?: string[];
   partySize?: number;
+  // Hotel: sa dhoma do klienti (p.sh. 2 dhoma per 4 persona). Pa te: sa me pak dhoma qe i nxene.
+  rooms?: number;
   startTime: Date;
   endTime?: Date;
   // true kur e krijon stafi nga dashboard-i (telefonate, klient qe erdhi direkt).
@@ -80,19 +84,29 @@ export class CreateReservationUseCase {
       }
     }
 
-    if (input.resourceId) {
-      const resource = await this.resourceFindRepo.findById(input.resourceId);
-      if (!resource || resource.businessId !== input.businessId) {
+    // Vendet e zgjedhura me dore (1 ose disa tavolina); bosh = caktohen automatikisht.
+    const requestedResourceIds = [
+      ...new Set([...(input.resourceId ? [input.resourceId] : []), ...(input.resourceIds ?? [])]),
+    ];
+
+    // Emrat e vendeve te zgjedhura (per njoftimet, p.sh. "Dhoma 101 + 102").
+    let requestedResources: { id: string; name: string }[] = [];
+
+    if (requestedResourceIds.length > 0) {
+      const resources = await Promise.all(requestedResourceIds.map((id) => this.resourceFindRepo.findById(id)));
+      if (resources.some((r) => !r || r.businessId !== input.businessId)) {
         throw new AppException(ResourceErrorCode.NOT_FOUND, { field: "resourceId" }, HttpStatus.NOT_FOUND);
       }
-      // Mbron nga rasti kur klienti/AI-ja jep nje resourceId specifik (jo auto-assign)
-      // se bashku me nje partySize qe s'i futet — POR VETEM per ROOM (hotel): nje dhome
-      // s'mund te "zgjerohet". Per TABLE (restorant) LEJOHET partySize > capacity —
-      // biznesi mund te shtoje karrige/kombinoje tavolina, s'eshte kufi i vertete.
-      if (resource.type === ResourceType.ROOM && input.partySize && resource.capacity < input.partySize) {
+      requestedResources = resources.map((r) => ({ id: r!.id, name: r!.name }));
+      // Mbron nga rasti kur klienti/AI-ja jep dhoma specifike (jo auto-assign) se bashku me nje
+      // partySize qe s'u futet — POR VETEM per ROOM (hotel): nje dhome s'mund te "zgjerohet".
+      // Per TABLE (restorant) LEJOHET partySize > capacity — biznesi mund te shtoje karrige.
+      const rooms = resources.filter((r) => r!.type === ResourceType.ROOM);
+      const roomCapacity = rooms.reduce((sum, r) => sum + r!.capacity, 0);
+      if (rooms.length === resources.length && input.partySize && roomCapacity < input.partySize) {
         throw new AppException(
           ReservationErrorCode.PARTY_SIZE_EXCEEDS_CAPACITY,
-          { field: "partySize", capacity: resource.capacity, partySize: input.partySize },
+          { field: "partySize", capacity: roomCapacity, partySize: input.partySize },
           HttpStatus.BAD_REQUEST,
         );
       }
@@ -119,7 +133,7 @@ export class CreateReservationUseCase {
       }
     }
 
-    const needsAutoAssign = !input.employeeId && !input.resourceId;
+    const needsAutoAssign = !input.employeeId && requestedResourceIds.length === 0;
     let autoAssignMode: "EMPLOYEE" | "RESOURCE" | "NONE" = "NONE";
 
     if (needsAutoAssign) {
@@ -136,7 +150,8 @@ export class CreateReservationUseCase {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${input.businessId})::bigint)`;
 
       let resolvedEmployeeId = input.employeeId ?? null;
-      let resolvedResourceId = input.resourceId ?? null;
+      // E para = tavolina/dhoma kryesore; te tjerat bashkohen me te (grup).
+      let resolvedResources = requestedResources;
 
       if (autoAssignMode === "EMPLOYEE") {
         resolvedEmployeeId = await this.employeeAutoAssign.assign(
@@ -147,19 +162,22 @@ export class CreateReservationUseCase {
           tx,
         );
       } else if (autoAssignMode === "RESOURCE") {
-        resolvedResourceId = await this.resourceAutoAssign.assign(
-          input.businessId,
-          input.startTime,
-          endTime,
-          input.partySize,
-          service.id,
+        resolvedResources = await this.resourceAutoAssign.assign(
+          {
+            businessId: input.businessId,
+            startTime: input.startTime,
+            endTime,
+            partySize: input.partySize,
+            serviceId: service.id,
+            rooms: input.rooms,
+          },
           tx,
         );
       } else if (!needsAutoAssign) {
         const overlapping = await this.reservationFindRepo.findOverlapping(
           {
             employeeId: input.employeeId ?? null,
-            resourceId: input.resourceId ?? null,
+            resourceIds: requestedResourceIds,
             startTime: input.startTime,
             endTime,
           },
@@ -182,12 +200,18 @@ export class CreateReservationUseCase {
         customer = await this.customerCreateRepo.create(newCustomer, tx);
       }
 
+      const resolvedResourceIds = resolvedResources.map((r) => r.id);
+
       // Limitet mbrojne nga abuzimi ne kanalet publike (AI/WhatsApp/web): max 3 rezervime aktive,
       // ku disa dhoma per te njejtat net (grup/familje) numerohen si 1 rezervim, dhe max 5 dhoma/vende
       // per rezervim. Kur rezervon vete stafi (p.sh. klient i rregullt me 4 seanca) s'kane kuptim.
       if (!input.createdByStaff) {
         const activeSlots = await this.reservationFindRepo.findActiveSlotsByCustomer(customer.id, input.businessId, tx);
-        assertCustomerBookingLimits(activeSlots, { startTime: input.startTime, endTime });
+        assertCustomerBookingLimits(activeSlots, {
+          startTime: input.startTime,
+          endTime,
+          units: Math.max(1, resolvedResourceIds.length),
+        });
       }
 
       const entity = ReservationEntity.create({
@@ -195,7 +219,8 @@ export class CreateReservationUseCase {
         customerId: customer.id,
         serviceId: service.id,
         employeeId: resolvedEmployeeId,
-        resourceId: resolvedResourceId,
+        resourceId: resolvedResourceIds[0] ?? null,
+        extraResourceIds: resolvedResourceIds.slice(1),
         partySize: input.partySize ?? null,
         startTime: input.startTime,
         endTime,
@@ -224,7 +249,13 @@ export class CreateReservationUseCase {
           serviceId: service.id,
           serviceName: service.name,
           employeeId: resolvedEmployeeId,
-          resourceId: resolvedResourceId,
+          resourceId: resolvedResourceIds[0] ?? null,
+          resourceIds: resolvedResourceIds,
+          // Per email-in "Rezervim i ri": p.sh. ["Dhoma 101", "Dhoma 102"].
+          resourceNames: resolvedResources
+            .map((r) => r.name)
+            .sort((a, b) => a.localeCompare(b, undefined, { numeric: true })),
+          partySize: input.partySize ?? null,
           startTime: created.startTime,
           endTime: created.endTime,
           businessTimezone: business.timezone,

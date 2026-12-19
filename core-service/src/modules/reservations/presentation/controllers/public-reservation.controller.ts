@@ -47,21 +47,24 @@ export class PublicReservationController {
     @Param("businessId") businessId: string,
     @Query() query: AvailableResourcesQueryDto,
   ) {
-    const resources = await this.checkResourceAvailabilityUseCase.execute({
+    const { resources, partyFit } = await this.checkResourceAvailabilityUseCase.execute({
       businessId,
       startTime: new Date(query.startTime),
       endTime: new Date(query.endTime),
       partySize: query.partySize,
       resourceType: query.resourceType,
+      serviceId: query.serviceId,
+      rooms: query.rooms,
     });
-    return { success: true, resources: resources.map((r) => r.toPersistence()) };
+    // partyFit (kur jepet partySize): a ka vend per grupin dhe cilat tavolina do bashkoheshin.
+    return { success: true, resources: resources.map((r) => r.toPersistence()), partyFit };
   }
 
   @Public()
   @Post("reservations")
   @HttpCode(HttpStatus.CREATED)
   async create(@Param("businessId") businessId: string, @Body() dto: CreateReservationDto) {
-    const reservation = await this.createReservationUseCase.execute({
+        const reservation = await this.createReservationUseCase.execute({
       businessId,
       name: dto.name,
       phone: dto.phone,
@@ -70,6 +73,7 @@ export class PublicReservationController {
       employeeId: dto.employeeId,
       resourceId: dto.resourceId,
       partySize: dto.partySize,
+      rooms: dto.rooms,
       startTime: new Date(dto.startTime),
       endTime: dto.endTime ? new Date(dto.endTime) : undefined,
     });

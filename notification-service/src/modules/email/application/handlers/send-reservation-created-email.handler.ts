@@ -41,6 +41,8 @@ export class SendReservationCreatedEmailHandler {
       serviceName: payload.serviceName,
       startTime: formatDateTimeNumeric(payload.startTime, payload.businessTimezone),
       endTime: payload.endTime ? formatDateTimeNumeric(payload.endTime, payload.businessTimezone) : undefined,
+      resourceNames: payload.resourceNames ?? [],
+      partySize: payload.partySize ?? null,
     });
 
     const subject = `Rezervim i ri nga ${payload.customerName}`;

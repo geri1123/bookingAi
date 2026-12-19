@@ -78,6 +78,9 @@ export interface ReservationCreatedEmailPayload {
   startTime: string;
   endTime: string;
   businessTimezone: string;
+  // Dhomat/tavolinat e rezervimit, p.sh. ["Dhoma 101", "Dhoma 102"] (mungojne te eventet e vjetra).
+  resourceNames?: string[];
+  partySize?: number | null;
 }
 
 export interface ReservationCancelledEmailPayload {
@@ -129,6 +132,17 @@ export interface SubscriptionExpiredPayload {
   ownerFirstName: string | null;
 }
 
+
+// Plani me pagese perfundon se shpejti dhe rinovimi automatik eshte i fikur.
+export interface SubscriptionExpiringSoonPayload {
+  businessId: string;
+  businessName: string | null;
+  ownerEmail: string | null;
+  ownerFirstName: string | null;
+  planName: string;
+  periodEnd: string; // ISO (UTC)
+  businessTimezone: string | null;
+}
 
 export interface SubscriptionCreatedPayload {
   businessId: string;

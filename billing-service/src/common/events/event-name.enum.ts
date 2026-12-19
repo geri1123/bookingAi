@@ -7,6 +7,8 @@ export enum EventName {
   SUBSCRIPTION_CREATED = "subscription.created",
   SUBSCRIPTION_CANCELED = "subscription.canceled",
   SUBSCRIPTION_EXPIRED = "subscription.expired",
+  // Plani me pagese perfundon se shpejti dhe rinovimi automatik eshte i fikur.
+  SUBSCRIPTION_EXPIRING_SOON = "subscription.expiring-soon",
   SUBSCRIPTION_MESSAGE_LIMIT_REACHED = "subscription.message-limit-reached",
   
 }

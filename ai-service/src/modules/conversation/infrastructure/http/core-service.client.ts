@@ -17,6 +17,8 @@ export interface CreateReservationParams {
   employeeId?: string;
   resourceId?: string;
   partySize?: number;
+  // Hotel: sa dhoma do klienti.
+  rooms?: number;
   startTime: string; // ISO
   endTime?: string; // ISO
 }
@@ -26,6 +28,8 @@ export interface CheckResourceAvailabilityParams {
   startTime: string; // ISO
   endTime: string; // ISO
   partySize?: number;
+  serviceId?: string;
+  rooms?: number;
   resourceType?: string;
 }
 
@@ -107,6 +111,8 @@ export class CoreServiceClient {
     query.set("startTime", params.startTime);
     query.set("endTime", params.endTime);
     if (params.partySize) query.set("partySize", String(params.partySize));
+    if (params.serviceId) query.set("serviceId", params.serviceId);
+    if (params.rooms) query.set("rooms", String(params.rooms));
     if (params.resourceType) query.set("resourceType", params.resourceType);
 
     const url = `${this.appConfig.coreServiceUrl}/public/${params.businessId}/available-resources?${query.toString()}`;

@@ -4,7 +4,7 @@ import { Job } from 'bullmq';
 import { QueueName, EmailJobName } from '../../../../infrastructure/queue/queue-names.enum';
 import { SendVerificationEmailHandler } from '../../application/handlers/send-verification-email.handler';
 import { SendWelcomeEmailHandler } from '../../application/handlers/send-wellcome-email.handler';
-import { BusinessActivatedPayload, BusinessCreatedPayload, BusinessSetupReminderPayload, InvitationAcceptedPayload, InvitationSentPayload, PasswordResetEmailPayload, ReservationCancelledEmailPayload, ReservationCreatedEmailPayload, ReservationRescheduledEmailPayload, SubscriptionCanceledPayload, SubscriptionCreatedPayload, SubscriptionExpiredPayload, SubscriptionLimitReachedPayload, VerificationEmailPayload, WelcomeEmailPayload } from '../../domain/types/email-job.types';
+import { BusinessActivatedPayload, BusinessCreatedPayload, BusinessSetupReminderPayload, InvitationAcceptedPayload, InvitationSentPayload, PasswordResetEmailPayload, ReservationCancelledEmailPayload, ReservationCreatedEmailPayload, ReservationRescheduledEmailPayload, SubscriptionCanceledPayload, SubscriptionCreatedPayload, SubscriptionExpiredPayload, SubscriptionExpiringSoonPayload, SubscriptionLimitReachedPayload, VerificationEmailPayload, WelcomeEmailPayload } from '../../domain/types/email-job.types';
 import { SendBusinessCreatedEmailHandler } from '../../application/handlers/send-business-created-email.handler';
 import { SendInvitationEmailHandler } from '../../application/handlers/send-invite-email.handler';
 import { SendInvitationAcceptedEmailHandler } from '../../application/handlers/send-invitation-accepted-email.handler';
@@ -16,6 +16,7 @@ import { SendReservationRescheduledEmailHandler } from '../../application/handle
 import { SendPasswordResetRequestedEmailHandler } from '../../application/handlers/send-password-reset-requested-email.handler';
 import { SendSubscriptionLimitReachedEmailHandler } from '../../application/handlers/send-subscription-limit-reached-email.handler';
 import { SendSubscriptionExpiredEmailHandler } from '../../application/handlers/send-subscription-expired-email.handler';
+import { SendSubscriptionExpiringSoonEmailHandler } from '../../application/handlers/send-subscription-expiring-soon-email.handler';
 import { SendSubscriptionCreatedEmailHandler } from '../../application/handlers/send-subscription-created-email.handler';
 import { SendSubscriptionCanceledEmailHandler } from '../../application/handlers/send-subscription-canceled-email.handler';
 
@@ -43,6 +44,7 @@ export class EmailQueueProcessor extends WorkerHost {
     private readonly sendPasswordResetRequestedEmailHandler:SendPasswordResetRequestedEmailHandler,
     private readonly sendSubscriptionLimitReachedEmailHandler:SendSubscriptionLimitReachedEmailHandler,
     private readonly sendSubscriptionExpiredEmailHandler:SendSubscriptionExpiredEmailHandler,
+    private readonly sendSubscriptionExpiringSoonEmailHandler:SendSubscriptionExpiringSoonEmailHandler,
     private readonly sendSubscriptionCreatedEmailHandler:SendSubscriptionCreatedEmailHandler,
     private readonly sendSubscriptionCanceledEmailHandler:SendSubscriptionCanceledEmailHandler,
   ) {
@@ -79,6 +81,8 @@ export class EmailQueueProcessor extends WorkerHost {
         return this.sendSubscriptionLimitReachedEmailHandler.handle(job.data as SubscriptionLimitReachedPayload);
         case EmailJobName.SEND_SUBSCRIPTION_EXPIRED_EMAIL:
         return this.sendSubscriptionExpiredEmailHandler.handle(job.data as SubscriptionExpiredPayload);
+      case EmailJobName.SEND_SUBSCRIPTION_EXPIRING_SOON_EMAIL:
+        return this.sendSubscriptionExpiringSoonEmailHandler.handle(job.data as SubscriptionExpiringSoonPayload);
       case EmailJobName.SEND_SUBSCRIPTION_CREATED_EMAIL:
         return this.sendSubscriptionCreatedEmailHandler.handle(job.data as SubscriptionCreatedPayload);
       case EmailJobName.SEND_SUBSCRIPTION_CANCELED_EMAIL:

@@ -8,12 +8,7 @@ export abstract class ResourceFindRepository {
     params?: { skip?: number; take?: number }
   ): Promise<ResourceEntity[]>;
   abstract countByBusiness(businessId: string): Promise<number>;
-  abstract findFirstAvailable(
-    businessId: string,
-    startTime: Date,
-    endTime: Date,
-    minCapacity: number | undefined,
-    serviceId: string | undefined,
-    tx?: TransactionContext,
-  ): Promise<ResourceEntity | null>;
+  // Te gjitha tavolinat/dhomat qe s'kane asnje rezervim aktiv ne kete interval (1 query).
+  // Cilat prej tyre i jepen rezervimit e vendos pickResourcesForParty.
+  abstract findFree(businessId: string, startTime: Date, endTime: Date, tx?: TransactionContext): Promise<ResourceEntity[]>;
 }

@@ -2,6 +2,7 @@ import { Global, Module } from '@nestjs/common';
 import { BullModule } from '@nestjs/bullmq';
 import { AppConfigModule } from '../../config/config.module';
 import { AppConfigService } from '../../config/config.service';
+import { RedisEvictionPolicyCheck } from './redis-eviction-policy.check';
 
 @Global()
 @Module({
@@ -19,6 +20,7 @@ import { AppConfigService } from '../../config/config.service';
       }),
     }),
   ],
+  providers: [RedisEvictionPolicyCheck],
   exports: [BullModule],
 })
 export class BullmqModule {}

@@ -12,11 +12,13 @@ const HINTS: Record<string, string> = {
   RESERVATION_OUTSIDE_WORKING_HOURS:
     "Ne ate ore punonjesi s'punon. Kontrollo oraret e lira dhe propozo nje ore tjeter (p.sh. 'Ne ate ore s'jemi ne pune, por kemi te lire ne ...').",
   RESERVATION_PARTY_SIZE_EXCEEDS_CAPACITY:
-    "Dhoma s'i nxe kaq persona (shiko 'details.capacity'). Propozoji klientit me shume dhoma (p.sh. 'Dhomat tona jane per 2 persona, keshtu qe per 4 veta ju rezervojme 2 dhoma — ju pershtatet?'), pastaj nje 'create_reservation' per cdo dhome.",
+    "Dhoma/dhomat e zgjedhura s'i nxene kaq persona (shiko 'details.capacity'). Provo prape PA resourceId, me partySize = te gjithe personat (dhe rooms nese klienti do nje numer te caktuar dhomash): dhomat caktohen automatikisht ne te njejtin rezervim. Nese duhen me shume dhoma se sa priste klienti, konfirmoje me pare (p.sh. 'Dhomat tona jane per 2 persona, keshtu qe per 4 veta ju rezervojme 2 dhoma — ju pershtatet?').",
+  RESERVATION_PARTY_TOO_LARGE:
+    "Grupi eshte me i madh se sa mund te rezervojme ketu (me shume tavolina se 'details.maxTables' ose me shume dhoma se 'details.maxRooms'). MOS provo ore te tjera dhe MOS e ndaj grupin ne disa rezervime: thuaji klientit me miresi qe per grupe kaq te medha te na kontaktoje direkt, qe ta organizojme vete (p.sh. 'Per nje grup kaq te madh ju lutem na kontaktoni direkt, qe t'jua pergatisim vendin si duhet.').",
   RESERVATION_TOO_MANY_ACTIVE:
     "Klienti ka arritur numrin maksimal te rezervimeve qe mund te bejme ketu. Thuaji me miresi qe per rezervime te tjera mund te na kontaktoje direkt.",
   RESERVATION_TOO_MANY_UNITS_PER_BOOKING:
-    "S'mund te rezervojme me shume dhoma/vende ne kete bisede (shiko 'details.max'). Thuaji klientit sa u rezervuan dhe qe per me shume mund te na kontaktoje direkt.",
+    "S'mund te rezervojme me shume se 'details.max' dhoma/vende per te njejtat data ketu. Thuaji klientit natyrshem sa mund te rezervojme dhe qe per me shume mund te na kontaktoje direkt.",
   RESERVATION_SERVICE_SELECTION_REQUIRED:
     "Duhet te dime cilin sherbim do klienti. Pyete natyrshem (p.sh. 'Per cilin sherbim e doni rezervimin: ...?') dhe dergo serviceId-ne e sakte.",
   RESERVATION_SERVICE_NOT_FOUND:

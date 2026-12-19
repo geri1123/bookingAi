@@ -148,6 +148,7 @@ exports.Prisma.SubscriptionScalarFieldEnum = {
   paymentProvider: 'paymentProvider',
   externalReference: 'externalReference',
   expiredNotifiedAt: 'expiredNotifiedAt',
+  expiryReminderSentFor: 'expiryReminderSentFor',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };

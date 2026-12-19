@@ -17,6 +17,7 @@ export enum EmailJobName {
   SEND_REQUEST_PASSWORD_RESET_EMAIL = 'send-request-password-reset-email',
   SEND_SUBSCRIPTION_LIMIT_REACHED_EMAIL = 'send-subscription-limit-reached-email',
    SEND_SUBSCRIPTION_EXPIRED_EMAIL = 'send-subscription-expired-email',
+   SEND_SUBSCRIPTION_EXPIRING_SOON_EMAIL = 'send-subscription-expiring-soon-email',
    SEND_SUBSCRIPTION_CREATED_EMAIL = 'send-subscription-created-email',
      SEND_SUBSCRIPTION_CANCELED_EMAIL = 'send-subscription-canceled-email',
 }

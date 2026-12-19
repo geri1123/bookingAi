@@ -31,6 +31,8 @@ export class InternalBusinessController {
       businessName: business.name,
       ownerEmail: owner?.email ?? null,
       ownerFirstName: owner?.firstName ?? null,
+      // Per datat ne email-et e billing-service (p.sh. "plani perfundon me 21.12, ora 14:30").
+      timezone: business.timezone,
     };
   }
 

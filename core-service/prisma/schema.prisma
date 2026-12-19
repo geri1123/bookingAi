@@ -194,7 +194,7 @@ model Resource {
   business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
   service Service? @relation(fields: [serviceId], references: [id], onDelete: SetNull)
   reservations Reservation[]
-
+  reservationLinks ReservationResource[]
   @@index([businessId], map: "idx_resources_business_id")
   @@index([type], map: "idx_resources_type")
   @@map("resources")
@@ -292,7 +292,7 @@ model Reservation {
   resource Resource? @relation(fields: [resourceId], references: [id])
 
   employee Employee? @relation(fields: [employeeId], references: [id])
-
+    resources ReservationResource[]
   @@index([businessId], map: "idx_reservations_business_id")
   @@index([customerId], map: "idx_reservations_customer_id")
   @@index([startTime], map: "idx_reservations_start_time")
@@ -300,7 +300,21 @@ model Reservation {
   @@index([businessId, startTime], map: "idx_reservations_business_start_time")
   @@map("reservations")
 }
+model ReservationResource {
+  reservationId String   @map("reservation_id")
+  resourceId    String   @map("resource_id")
+  // Oret/statusi kopjohen nga rezervimi me trigger (shiko migrimin) — per kontrollin e double booking.
+  startTime     DateTime @default(now()) @map("start_time")
+  endTime       DateTime @default(now()) @map("end_time")
+  active        Boolean  @default(true)
 
+  reservation Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  resource    Resource    @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+
+  @@id([reservationId, resourceId])
+  @@index([resourceId], map: "idx_reservation_resources_resource_id")
+  @@map("reservation_resources")
+}
 model Invite {
   id String @id @default(uuid())
 

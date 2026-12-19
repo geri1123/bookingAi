@@ -43,6 +43,8 @@ export class ToolExecutorService {
           startTime: toolInput.startTime as string,
           endTime: toolInput.endTime as string,
           partySize: toolInput.partySize as number | undefined,
+          serviceId: toolInput.serviceId as string | undefined,
+          rooms: toolInput.rooms as number | undefined,
         });
         return JSON.stringify(result);
       }
@@ -66,6 +68,7 @@ export class ToolExecutorService {
           employeeId: toolInput.employeeId as string | undefined,
           resourceId: toolInput.resourceId as string | undefined,
           partySize: toolInput.partySize as number | undefined,
+          rooms: toolInput.rooms as number | undefined,
           startTime: toolInput.startTime as string,
           endTime: toolInput.endTime as string | undefined,
         });
@@ -79,6 +82,7 @@ export class ToolExecutorService {
             employeeId: toolInput.employeeId as string | undefined,
             resourceId: toolInput.resourceId as string | undefined,
             partySize: toolInput.partySize as number | undefined,
+            rooms: toolInput.rooms as number | undefined,
             startTime: toolInput.startTime as string,
             endTime: toolInput.endTime as string | undefined,
           });

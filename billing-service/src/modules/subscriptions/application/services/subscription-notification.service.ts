@@ -68,6 +68,42 @@ export class SubscriptionNotificationService {
     });
   }
 
+  // Email-i "plani perfundon se shpejti" kur rinovimi automatik eshte i fikur: 1 here per periudhe.
+  // Shenimi dhe eventi ruhen ne te njejtin transaction: nese core-service s'pergjigjet, asgje
+  // s'ruhet dhe provohet perseri ne xhirimin e ardhshem te cron-it.
+  async notifyEndingSoonOnce(
+    params: { subscriptionId: string; businessId: string; planName: string; periodEnd: Date },
+    tx?: TransactionContext,
+  ): Promise<boolean> {
+    let sent = false;
+    await this.inTransaction(tx, async (t) => {
+      const isFirstTime = await this.subscriptionWriteRepo.markExpiryReminderSentIfFirstTime(
+        params.subscriptionId,
+        params.periodEnd,
+        t,
+      );
+      if (!isFirstTime) return;
+      const contact = await this.coreServiceClient.getBusinessContact(params.businessId);
+      await this.outboxWriter.write(
+        EventName.SUBSCRIPTION_EXPIRING_SOON,
+        params.businessId,
+        {
+          businessId: params.businessId,
+          businessName: contact?.businessName ?? null,
+          ownerEmail: contact?.ownerEmail ?? null,
+          ownerFirstName: contact?.ownerFirstName ?? null,
+          planName: params.planName,
+          periodEnd: params.periodEnd.toISOString(),
+          businessTimezone: contact?.timezone ?? null,
+        },
+        t,
+      );
+      sent = true;
+    });
+    // true = u dergua tani; false = ishte derguar me pare ose s'duhet me.
+    return sent;
+  }
+
   // Jep `tx` qe eventi te ruhet ne te njejtin transaction me ndryshimin e abonimit.
   async notifySubscriptionCreated(
     businessId: string,

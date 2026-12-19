@@ -77,11 +77,12 @@ export class RescheduleReservationUseCase {
         throw new AppException(ReservationErrorCode.SAME_TIME_AS_CURRENT, { field: "startTime" }, HttpStatus.BAD_REQUEST);
       }
 
-      if (reservation.employeeId || reservation.resourceId) {
+      if (reservation.employeeId || reservation.resourceIds.length > 0) {
         const overlapping = await this.reservationFindRepo.findOverlapping(
           {
             employeeId: reservation.employeeId,
-            resourceId: reservation.resourceId,
+            // Te gjitha tavolinat e grupit duhet te jene te lira ne oren e re, jo vetem kryesorja.
+            resourceIds: reservation.resourceIds,
             startTime: input.startTime,
             endTime: newEndTime,
           },

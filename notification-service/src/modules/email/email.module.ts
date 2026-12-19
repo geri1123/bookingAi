@@ -23,6 +23,7 @@ import { SendReservationRescheduledEmailHandler } from './application/handlers/s
 import { SendPasswordResetRequestedEmailHandler } from './application/handlers/send-password-reset-requested-email.handler';
 import { SendSubscriptionLimitReachedEmailHandler } from './application/handlers/send-subscription-limit-reached-email.handler';
 import { SendSubscriptionExpiredEmailHandler } from './application/handlers/send-subscription-expired-email.handler';
+import { SendSubscriptionExpiringSoonEmailHandler } from './application/handlers/send-subscription-expiring-soon-email.handler';
 import { SendSubscriptionCreatedEmailHandler } from './application/handlers/send-subscription-created-email.handler';
 import { SendSubscriptionCanceledEmailHandler } from './application/handlers/send-subscription-canceled-email.handler';
 
@@ -46,6 +47,7 @@ import { SendSubscriptionCanceledEmailHandler } from './application/handlers/sen
     SendPasswordResetRequestedEmailHandler,
     SendSubscriptionLimitReachedEmailHandler,
     SendSubscriptionExpiredEmailHandler,
+    SendSubscriptionExpiringSoonEmailHandler,
     SendSubscriptionCreatedEmailHandler,
     SendSubscriptionCanceledEmailHandler,
     EmailQueueProducer,

@@ -38,4 +38,26 @@ export class PrismaSubscriptionWriteRepository implements SubscriptionWriteRepos
     `;
     return rows.length > 0;
   }
+
+  async markExpiryReminderSentIfFirstTime(
+    subscriptionId: string,
+    periodEnd: Date,
+    tx?: TransactionContext,
+  ): Promise<boolean> {
+    const client = (tx as Prisma.TransactionClient | undefined) ?? this.prisma;
+    // 1 UPDATE i vetem: me disa instanca njekohesisht, vetem njera e merr (count = 1).
+    // Kushtet kontrollohen perseri ketu: nese biznesi e rindezi rinovimin ose periudha ndryshoi
+    // ndermjet kohes, s'dergohet asgje.
+    const result = await client.subscription.updateMany({
+      where: {
+        id: subscriptionId,
+        status: "ACTIVE",
+        autoRenew: false,
+        currentPeriodEnd: periodEnd,
+        OR: [{ expiryReminderSentFor: null }, { expiryReminderSentFor: { not: periodEnd } }],
+      },
+      data: { expiryReminderSentFor: periodEnd },
+    });
+    return result.count > 0;
+  }
 }

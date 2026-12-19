@@ -4,7 +4,7 @@ import { PrismaService } from "../../../../../infrastructure/prisma/prisma.servi
 import { ReservationCreateRepository } from "../../../domain/repositories/reservation-create.repository";
 import { ReservationEntity } from "../../../domain/entities/reservation.entity";
 import { TransactionContext } from "../../../../../common/domain/transaction-context";
-import { ReservationMapper } from "../mappers/reservation.mapper";
+import { RESERVATION_RESOURCE_IDS, ReservationMapper } from "../mappers/reservation.mapper";
 
 @Injectable()
 export class PrismaReservationCreateRepository implements ReservationCreateRepository {
@@ -12,7 +12,10 @@ export class PrismaReservationCreateRepository implements ReservationCreateRepos
 
   async create(reservation: ReservationEntity, tx?: TransactionContext): Promise<ReservationEntity> {
     const client = (tx as Prisma.TransactionClient | undefined) ?? this.prisma;
-    const created = await client.reservation.create({ data: ReservationMapper.toPersistence(reservation) });
+    const created = await client.reservation.create({
+      data: ReservationMapper.toPersistence(reservation),
+      include: RESERVATION_RESOURCE_IDS,
+    });
     return ReservationMapper.toDomain(created);
   }
 }

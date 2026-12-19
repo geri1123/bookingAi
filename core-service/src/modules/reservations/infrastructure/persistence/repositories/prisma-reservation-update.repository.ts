@@ -4,7 +4,7 @@ import { PrismaService } from "../../../../../infrastructure/prisma/prisma.servi
 import { ReservationUpdateRepository } from "../../../domain/repositories/reservation-update.repository";
 import { ReservationEntity } from "../../../domain/entities/reservation.entity";
 import { TransactionContext } from "../../../../../common/domain/transaction-context";
-import { ReservationMapper } from "../mappers/reservation.mapper";
+import { RESERVATION_RESOURCE_IDS, ReservationMapper } from "../mappers/reservation.mapper";
 
 @Injectable()
 export class PrismaReservationUpdateRepository implements ReservationUpdateRepository {
@@ -23,6 +23,8 @@ export class PrismaReservationUpdateRepository implements ReservationUpdateRepos
         employeeId: props.employeeId,
         partySize: props.partySize,
       },
+      // Tavolinat shtese s'ndryshojne ketu; oret/statusin e tyre i ndjek vete databaza (trigger).
+      include: RESERVATION_RESOURCE_IDS,
     });
     return ReservationMapper.toDomain(updated);
   }

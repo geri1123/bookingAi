@@ -6,6 +6,8 @@ export interface BusinessContact {
   businessName: string;
   ownerEmail: string | null;
   ownerFirstName: string | null;
+  // Timezone-i i biznesit (p.sh. "Europe/Tirane") - per datat ne email.
+  timezone?: string | null;
 }
 
 @Injectable()

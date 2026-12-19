@@ -17,6 +17,7 @@ import { ConsumeMessageUsageService } from "./application/services/consume-messa
 import { ProvisionFreeSubscriptionService } from "./application/services/provision-free-subscription.service";
 import { SubscriptionNotificationService } from "./application/services/subscription-notification.service";
 import { SubscriptionExpiryCheckerService } from "./application/services/subscription-expiry-checker.service";
+import { SubscriptionExpiryReminderService } from "./application/services/subscription-expiry-reminder.service";
 
 // Infrastructure (Kafka consumer)
 import { BusinessEventsConsumer } from "./infrastructure/kafka/business-events.consumer";
@@ -61,6 +62,7 @@ import { PurchaseMessageTopupUseCase } from "./application/use-cases/purchase-me
     ProvisionFreeSubscriptionService,
     SubscriptionNotificationService,
     SubscriptionExpiryCheckerService,
+    SubscriptionExpiryReminderService,
     PurchaseMessageTopupUseCase,
       CoreServiceClient,
     BusinessEventsConsumer,

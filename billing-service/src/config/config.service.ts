@@ -61,6 +61,13 @@ export class AppConfigService {
 get paddleApiBaseUrl(): string {
   return this.configService.get<string>("PADDLE_API_BASE_URL", "https://sandbox-api.paddle.com");
 }
+  // Sa dite para fundit te periudhes dergohet email-i "plani perfundon se shpejti"
+  // (vetem kur rinovimi automatik eshte i fikur). P.sh. 1 = nje dite para.
+  get expiryReminderDays(): number {
+    const days = Number(this.configService.get<string>("SUBSCRIPTION_EXPIRY_REMINDER_DAYS", "2"));
+    return Number.isFinite(days) && days > 0 ? days : 2;
+  }
+
   get coreServiceUrl(): string {
     return this.configService.getOrThrow<string>("CORE_SERVICE_URL");
   }

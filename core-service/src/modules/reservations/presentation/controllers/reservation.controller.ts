@@ -45,7 +45,7 @@ export class ReservationController {
   @Post()
   @HttpCode(HttpStatus.CREATED)
   async create(@Body() dto: CreateReservationDto, @CurrentUser() user: JwtPayload) {
-    const reservation = await this.createReservationUseCase.execute({
+       const reservation = await this.createReservationUseCase.execute({
       businessId: user.businessId!,
       name: dto.name,
       phone: dto.phone,
@@ -53,7 +53,9 @@ export class ReservationController {
       serviceId: dto.serviceId,
       employeeId: dto.employeeId,
       resourceId: dto.resourceId,
+      resourceIds: dto.resourceIds,
       partySize: dto.partySize,
+      rooms: dto.rooms,
       startTime: new Date(dto.startTime),
       endTime: dto.endTime ? new Date(dto.endTime) : undefined,
       createdByStaff: true,

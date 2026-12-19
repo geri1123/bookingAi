@@ -3640,6 +3640,7 @@ export namespace Prisma {
     paymentProvider: string | null
     externalReference: string | null
     expiredNotifiedAt: Date | null
+    expiryReminderSentFor: Date | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -3655,6 +3656,7 @@ export namespace Prisma {
     paymentProvider: string | null
     externalReference: string | null
     expiredNotifiedAt: Date | null
+    expiryReminderSentFor: Date | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -3670,6 +3672,7 @@ export namespace Prisma {
     paymentProvider: number
     externalReference: number
     expiredNotifiedAt: number
+    expiryReminderSentFor: number
     createdAt: number
     updatedAt: number
     _all: number
@@ -3687,6 +3690,7 @@ export namespace Prisma {
     paymentProvider?: true
     externalReference?: true
     expiredNotifiedAt?: true
+    expiryReminderSentFor?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -3702,6 +3706,7 @@ export namespace Prisma {
     paymentProvider?: true
     externalReference?: true
     expiredNotifiedAt?: true
+    expiryReminderSentFor?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -3717,6 +3722,7 @@ export namespace Prisma {
     paymentProvider?: true
     externalReference?: true
     expiredNotifiedAt?: true
+    expiryReminderSentFor?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -3805,6 +3811,7 @@ export namespace Prisma {
     paymentProvider: string | null
     externalReference: string | null
     expiredNotifiedAt: Date | null
+    expiryReminderSentFor: Date | null
     createdAt: Date
     updatedAt: Date
     _count: SubscriptionCountAggregateOutputType | null
@@ -3837,6 +3844,7 @@ export namespace Prisma {
     paymentProvider?: boolean
     externalReference?: boolean
     expiredNotifiedAt?: boolean
+    expiryReminderSentFor?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     plan?: boolean | PlanDefaultArgs<ExtArgs>
@@ -3853,6 +3861,7 @@ export namespace Prisma {
     paymentProvider?: boolean
     externalReference?: boolean
     expiredNotifiedAt?: boolean
+    expiryReminderSentFor?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     plan?: boolean | PlanDefaultArgs<ExtArgs>
@@ -3869,6 +3878,7 @@ export namespace Prisma {
     paymentProvider?: boolean
     externalReference?: boolean
     expiredNotifiedAt?: boolean
+    expiryReminderSentFor?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     plan?: boolean | PlanDefaultArgs<ExtArgs>
@@ -3885,11 +3895,12 @@ export namespace Prisma {
     paymentProvider?: boolean
     externalReference?: boolean
     expiredNotifiedAt?: boolean
+    expiryReminderSentFor?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type SubscriptionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "businessId" | "planId" | "status" | "autoRenew" | "currentPeriodStart" | "currentPeriodEnd" | "paymentProvider" | "externalReference" | "expiredNotifiedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["subscription"]>
+  export type SubscriptionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "businessId" | "planId" | "status" | "autoRenew" | "currentPeriodStart" | "currentPeriodEnd" | "paymentProvider" | "externalReference" | "expiredNotifiedAt" | "expiryReminderSentFor" | "createdAt" | "updatedAt", ExtArgs["result"]["subscription"]>
   export type SubscriptionInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     plan?: boolean | PlanDefaultArgs<ExtArgs>
   }
@@ -3916,6 +3927,7 @@ export namespace Prisma {
       paymentProvider: string | null
       externalReference: string | null
       expiredNotifiedAt: Date | null
+      expiryReminderSentFor: Date | null
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["subscription"]>
@@ -4352,6 +4364,7 @@ export namespace Prisma {
     readonly paymentProvider: FieldRef<"Subscription", 'String'>
     readonly externalReference: FieldRef<"Subscription", 'String'>
     readonly expiredNotifiedAt: FieldRef<"Subscription", 'DateTime'>
+    readonly expiryReminderSentFor: FieldRef<"Subscription", 'DateTime'>
     readonly createdAt: FieldRef<"Subscription", 'DateTime'>
     readonly updatedAt: FieldRef<"Subscription", 'DateTime'>
   }
@@ -8971,6 +8984,7 @@ export namespace Prisma {
     paymentProvider: 'paymentProvider',
     externalReference: 'externalReference',
     expiredNotifiedAt: 'expiredNotifiedAt',
+    expiryReminderSentFor: 'expiryReminderSentFor',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
@@ -9321,6 +9335,7 @@ export namespace Prisma {
     paymentProvider?: StringNullableFilter<"Subscription"> | string | null
     externalReference?: StringNullableFilter<"Subscription"> | string | null
     expiredNotifiedAt?: DateTimeNullableFilter<"Subscription"> | Date | string | null
+    expiryReminderSentFor?: DateTimeNullableFilter<"Subscription"> | Date | string | null
     createdAt?: DateTimeFilter<"Subscription"> | Date | string
     updatedAt?: DateTimeFilter<"Subscription"> | Date | string
     plan?: XOR<PlanScalarRelationFilter, PlanWhereInput>
@@ -9337,6 +9352,7 @@ export namespace Prisma {
     paymentProvider?: SortOrderInput | SortOrder
     externalReference?: SortOrderInput | SortOrder
     expiredNotifiedAt?: SortOrderInput | SortOrder
+    expiryReminderSentFor?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     plan?: PlanOrderByWithRelationInput
@@ -9356,6 +9372,7 @@ export namespace Prisma {
     paymentProvider?: StringNullableFilter<"Subscription"> | string | null
     externalReference?: StringNullableFilter<"Subscription"> | string | null
     expiredNotifiedAt?: DateTimeNullableFilter<"Subscription"> | Date | string | null
+    expiryReminderSentFor?: DateTimeNullableFilter<"Subscription"> | Date | string | null
     createdAt?: DateTimeFilter<"Subscription"> | Date | string
     updatedAt?: DateTimeFilter<"Subscription"> | Date | string
     plan?: XOR<PlanScalarRelationFilter, PlanWhereInput>
@@ -9372,6 +9389,7 @@ export namespace Prisma {
     paymentProvider?: SortOrderInput | SortOrder
     externalReference?: SortOrderInput | SortOrder
     expiredNotifiedAt?: SortOrderInput | SortOrder
+    expiryReminderSentFor?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: SubscriptionCountOrderByAggregateInput
@@ -9393,6 +9411,7 @@ export namespace Prisma {
     paymentProvider?: StringNullableWithAggregatesFilter<"Subscription"> | string | null
     externalReference?: StringNullableWithAggregatesFilter<"Subscription"> | string | null
     expiredNotifiedAt?: DateTimeNullableWithAggregatesFilter<"Subscription"> | Date | string | null
+    expiryReminderSentFor?: DateTimeNullableWithAggregatesFilter<"Subscription"> | Date | string | null
     createdAt?: DateTimeWithAggregatesFilter<"Subscription"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Subscription"> | Date | string
   }
@@ -9765,6 +9784,7 @@ export namespace Prisma {
     paymentProvider?: string | null
     externalReference?: string | null
     expiredNotifiedAt?: Date | string | null
+    expiryReminderSentFor?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     plan: PlanCreateNestedOneWithoutSubscriptionsInput
@@ -9781,6 +9801,7 @@ export namespace Prisma {
     paymentProvider?: string | null
     externalReference?: string | null
     expiredNotifiedAt?: Date | string | null
+    expiryReminderSentFor?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -9795,6 +9816,7 @@ export namespace Prisma {
     paymentProvider?: NullableStringFieldUpdateOperationsInput | string | null
     externalReference?: NullableStringFieldUpdateOperationsInput | string | null
     expiredNotifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    expiryReminderSentFor?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     plan?: PlanUpdateOneRequiredWithoutSubscriptionsNestedInput
@@ -9811,6 +9833,7 @@ export namespace Prisma {
     paymentProvider?: NullableStringFieldUpdateOperationsInput | string | null
     externalReference?: NullableStringFieldUpdateOperationsInput | string | null
     expiredNotifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    expiryReminderSentFor?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -9826,6 +9849,7 @@ export namespace Prisma {
     paymentProvider?: string | null
     externalReference?: string | null
     expiredNotifiedAt?: Date | string | null
+    expiryReminderSentFor?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -9840,6 +9864,7 @@ export namespace Prisma {
     paymentProvider?: NullableStringFieldUpdateOperationsInput | string | null
     externalReference?: NullableStringFieldUpdateOperationsInput | string | null
     expiredNotifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    expiryReminderSentFor?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -9855,6 +9880,7 @@ export namespace Prisma {
     paymentProvider?: NullableStringFieldUpdateOperationsInput | string | null
     externalReference?: NullableStringFieldUpdateOperationsInput | string | null
     expiredNotifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    expiryReminderSentFor?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -10390,6 +10416,7 @@ export namespace Prisma {
     paymentProvider?: SortOrder
     externalReference?: SortOrder
     expiredNotifiedAt?: SortOrder
+    expiryReminderSentFor?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -10405,6 +10432,7 @@ export namespace Prisma {
     paymentProvider?: SortOrder
     externalReference?: SortOrder
     expiredNotifiedAt?: SortOrder
+    expiryReminderSentFor?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -10420,6 +10448,7 @@ export namespace Prisma {
     paymentProvider?: SortOrder
     externalReference?: SortOrder
     expiredNotifiedAt?: SortOrder
+    expiryReminderSentFor?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -11046,6 +11075,7 @@ export namespace Prisma {
     paymentProvider?: string | null
     externalReference?: string | null
     expiredNotifiedAt?: Date | string | null
+    expiryReminderSentFor?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -11060,6 +11090,7 @@ export namespace Prisma {
     paymentProvider?: string | null
     externalReference?: string | null
     expiredNotifiedAt?: Date | string | null
+    expiryReminderSentFor?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -11104,6 +11135,7 @@ export namespace Prisma {
     paymentProvider?: StringNullableFilter<"Subscription"> | string | null
     externalReference?: StringNullableFilter<"Subscription"> | string | null
     expiredNotifiedAt?: DateTimeNullableFilter<"Subscription"> | Date | string | null
+    expiryReminderSentFor?: DateTimeNullableFilter<"Subscription"> | Date | string | null
     createdAt?: DateTimeFilter<"Subscription"> | Date | string
     updatedAt?: DateTimeFilter<"Subscription"> | Date | string
   }
@@ -11178,6 +11210,7 @@ export namespace Prisma {
     paymentProvider?: string | null
     externalReference?: string | null
     expiredNotifiedAt?: Date | string | null
+    expiryReminderSentFor?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -11192,6 +11225,7 @@ export namespace Prisma {
     paymentProvider?: NullableStringFieldUpdateOperationsInput | string | null
     externalReference?: NullableStringFieldUpdateOperationsInput | string | null
     expiredNotifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    expiryReminderSentFor?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -11206,6 +11240,7 @@ export namespace Prisma {
     paymentProvider?: NullableStringFieldUpdateOperationsInput | string | null
     externalReference?: NullableStringFieldUpdateOperationsInput | string | null
     expiredNotifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    expiryReminderSentFor?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -11220,6 +11255,7 @@ export namespace Prisma {
     paymentProvider?: NullableStringFieldUpdateOperationsInput | string | null
     externalReference?: NullableStringFieldUpdateOperationsInput | string | null
     expiredNotifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    expiryReminderSentFor?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }

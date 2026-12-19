@@ -9,6 +9,8 @@ import {
 export interface OverlapQuery {
   employeeId?: string | null;
   resourceId?: string | null;
+  // Disa tavolina njeheresh (grup): mbivendosje nese CILADO prej tyre eshte e zene.
+  resourceIds?: string[];
   startTime: Date;
   endTime: Date;
 }
@@ -45,12 +47,13 @@ export abstract class ReservationFindRepository {
   // nje rezervim ekzistues, pa ditur ID-ne e tij.
   abstract findActiveByCustomer(customerId: string, businessId: string): Promise<ReservationEntity[]>;
 
-  // Fillimi/mbarimi i rezervimeve aktive (ne te ardhmen) te klientit — per limitet e kanaleve publike.
+  // Fillimi/mbarimi i rezervimeve aktive (ne te ardhmen) te klientit dhe sa dhoma/tavolina ka
+  // secili (units) — per limitet e kanaleve publike.
   abstract findActiveSlotsByCustomer(
     customerId: string,
     businessId: string,
     tx?: TransactionContext,
-  ): Promise<{ startTime: Date; endTime: Date }[]>;
+  ): Promise<{ startTime: Date; endTime: Date; units: number }[]>;
 
   // Rezervime CONFIRMED qe endTime u ka kaluar - per cron-in qe i shenon
   // automatikisht COMPLETED (check-out ka ndodhur).

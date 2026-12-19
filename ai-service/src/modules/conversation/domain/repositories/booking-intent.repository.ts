@@ -5,6 +5,7 @@ export interface BookingIntentPayload {
   employeeId?: string;
   resourceId?: string;
   partySize?: number;
+  rooms?: number;
   startTime?: string; // ISO
   endTime?: string; // ISO
 }

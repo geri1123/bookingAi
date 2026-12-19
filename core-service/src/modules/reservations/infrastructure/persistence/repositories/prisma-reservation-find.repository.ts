@@ -4,7 +4,7 @@ import { PrismaService } from "../../../../../infrastructure/prisma/prisma.servi
 import { OverlapQuery, ReservationFindRepository } from "../../../domain/repositories/reservation-find.repository";
 import { ReservationEntity } from "../../../domain/entities/reservation.entity";
 import { TransactionContext } from "../../../../../common/domain/transaction-context";
-import { ReservationMapper } from "../mappers/reservation.mapper";
+import { RESERVATION_RESOURCE_IDS, ReservationMapper } from "../mappers/reservation.mapper";
 import {
   ReservationListFilter,
   ReservationListItem,
@@ -16,8 +16,16 @@ const LIST_ITEM_INCLUDE = {
   customer: { select: { id: true, name: true, phone: true, email: true } },
   service: { select: { id: true, name: true } },
   resource: { select: { id: true, name: true, type: true } },
+  resources: { select: { resourceId: true, resource: { select: { id: true, name: true, type: true } } } },
   employee: { select: { id: true, name: true } },
 } satisfies Prisma.ReservationInclude;
+
+type NamedResource = { id: string; name: string; type: string };
+
+// Sipas emrit, me numrat ne rend natyral: "Tavolina 3 + 4 + 10" (jo "10 + 3 + 4").
+function orderResources(resources: NamedResource[]): NamedResource[] {
+  return [...resources].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+}
 
 @Injectable()
 export class PrismaReservationFindRepository implements ReservationFindRepository {
@@ -25,16 +33,22 @@ export class PrismaReservationFindRepository implements ReservationFindRepositor
 
   async findById(id: string, tx?: TransactionContext): Promise<ReservationEntity | null> {
     const client = (tx as Prisma.TransactionClient | undefined) ?? this.prisma;
-    const raw = await client.reservation.findUnique({ where: { id } });
+    const raw = await client.reservation.findUnique({ where: { id }, include: RESERVATION_RESOURCE_IDS });
     return raw ? ReservationMapper.toDomain(raw) : null;
   }
 
   async findOverlapping(query: OverlapQuery, tx?: TransactionContext): Promise<ReservationEntity[]> {
     const client = (tx as Prisma.TransactionClient | undefined) ?? this.prisma;
 
+    const resourceIds = [...new Set([...(query.resourceIds ?? []), ...(query.resourceId ? [query.resourceId] : [])])];
+
     const resourceOrEmployeeFilter: Prisma.ReservationWhereInput[] = [];
     if (query.employeeId) resourceOrEmployeeFilter.push({ employeeId: query.employeeId });
-    if (query.resourceId) resourceOrEmployeeFilter.push({ resourceId: query.resourceId });
+    if (resourceIds.length > 0) {
+      // Tavolina e zene si kryesore OSE si tavoline e bashkuar e nje grupi tjeter.
+      resourceOrEmployeeFilter.push({ resourceId: { in: resourceIds } });
+      resourceOrEmployeeFilter.push({ resources: { some: { resourceId: { in: resourceIds } } } });
+    }
 
     if (resourceOrEmployeeFilter.length === 0) {
       return [];
@@ -47,6 +61,7 @@ export class PrismaReservationFindRepository implements ReservationFindRepositor
         startTime: { lt: query.endTime },
         endTime: { gt: query.startTime },
       },
+      include: RESERVATION_RESOURCE_IDS,
     });
     return rows.map(ReservationMapper.toDomain);
   }
@@ -95,24 +110,28 @@ export class PrismaReservationFindRepository implements ReservationFindRepositor
 
     return { reservations: rows.map(ReservationMapper.toDomain), total };
   }
-
   async findActiveSlotsByCustomer(
     customerId: string,
     businessId: string,
     tx?: TransactionContext,
-  ): Promise<{ startTime: Date; endTime: Date }[]> {
+  ): Promise<{ startTime: Date; endTime: Date; units: number }[]> {
     const client = (tx as Prisma.TransactionClient | undefined) ?? this.prisma;
-    return client.reservation.findMany({
+    const rows = await client.reservation.findMany({
       where: {
         customerId,
         businessId,
         status: { in: ["PENDING", "CONFIRMED"] },
         startTime: { gte: new Date() },
       },
-      select: { startTime: true, endTime: true },
+      select: { startTime: true, endTime: true, _count: { select: { resources: true } } },
     });
+    // Rezervim me 2 dhoma = 2 units; pa dhome/tavoline (p.sh. me stafin) = 1.
+    return rows.map((row) => ({
+      startTime: row.startTime,
+      endTime: row.endTime,
+      units: Math.max(1, row._count.resources),
+    }));
   }
-
   async findConfirmedEndingBefore(date: Date): Promise<ReservationEntity[]> {
     const rows = await this.prisma.reservation.findMany({
       where: {
@@ -161,6 +180,7 @@ export class PrismaReservationFindRepository implements ReservationFindRepositor
       customer: row.customer,
       service: row.service,
       resource: row.resource,
+      resources: orderResources(row.resources.map((link) => link.resource)),
       employee: row.employee,
     }));
 
@@ -202,6 +222,7 @@ export class PrismaReservationFindRepository implements ReservationFindRepositor
         endTime: { gte: at },
       },
       orderBy: { startTime: "asc" },
+      include: RESERVATION_RESOURCE_IDS,
     });
     return rows.map(ReservationMapper.toDomain);
   }
@@ -215,6 +236,7 @@ export class PrismaReservationFindRepository implements ReservationFindRepositor
         startTime: { gte: new Date() },
       },
       orderBy: { startTime: "asc" },
+      include: RESERVATION_RESOURCE_IDS,
     });
     return rows.map(ReservationMapper.toDomain);
   }

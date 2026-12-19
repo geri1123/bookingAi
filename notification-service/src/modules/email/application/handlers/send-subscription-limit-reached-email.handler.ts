@@ -24,7 +24,7 @@ export class SendSubscriptionLimitReachedEmailHandler {
       businessName: payload.businessName ?? "biznesi juaj",
       messageCount: payload.messageCount,
       messageLimit: payload.messageLimit,
-      billingUrl: `${this.config.clientBaseUrl}/dashboard/billing`,
+      billingUrl: `${this.config.clientBaseUrl}/dashboard/settings/billing`,
     });
 
     await this.emailSender.send({

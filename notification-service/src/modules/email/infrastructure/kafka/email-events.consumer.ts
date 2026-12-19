@@ -2,7 +2,7 @@
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { KafkaConsumerService } from '../../../../infrastructure/kafka/kafka-consumer.service';
 import { EmailQueueProducer } from '../queue/email-queue.producer';
-import { BusinessActivatedPayload,SubscriptionCreatedPayload, BusinessCreatedPayload, BusinessSetupReminderPayload, InvitationAcceptedPayload, InvitationSentPayload, PasswordResetEmailPayload, ReservationCancelledEmailPayload, ReservationCreatedEmailPayload, ReservationRescheduledEmailPayload, SubscriptionExpiredPayload, SubscriptionLimitReachedPayload, VerificationEmailPayload, WelcomeEmailPayload, SubscriptionCanceledPayload } from '../../domain/types/email-job.types';
+import { BusinessActivatedPayload,SubscriptionCreatedPayload, BusinessCreatedPayload, BusinessSetupReminderPayload, InvitationAcceptedPayload, InvitationSentPayload, PasswordResetEmailPayload, ReservationCancelledEmailPayload, ReservationCreatedEmailPayload, ReservationRescheduledEmailPayload, SubscriptionExpiredPayload, SubscriptionExpiringSoonPayload, SubscriptionLimitReachedPayload, VerificationEmailPayload, WelcomeEmailPayload, SubscriptionCanceledPayload } from '../../domain/types/email-job.types';
 import { getErrorMessage } from '../../../../common/utils/error.utils';
 
 const TOPICS = {
@@ -19,6 +19,7 @@ const TOPICS = {
  PASSWORD_RESET_REQUESTED: 'user.password-reset.requested',
   SUBSCRIPTION_MESSAGE_LIMIT_REACHED: 'subscription.message-limit-reached',
   SUBSCRIPTION_EXPIRED: 'subscription.expired',
+  SUBSCRIPTION_EXPIRING_SOON: 'subscription.expiring-soon',
   SUBSCRIPTION_CREATED: 'subscription.created',
   SUBSCRIPTION_CANCELED: 'subscription.canceled'
   
@@ -50,6 +51,7 @@ export class EmailEventsConsumer implements OnModuleInit {
         TOPICS.PASSWORD_RESET_REQUESTED,
          TOPICS.SUBSCRIPTION_MESSAGE_LIMIT_REACHED,
          TOPICS.SUBSCRIPTION_EXPIRED,
+         TOPICS.SUBSCRIPTION_EXPIRING_SOON,
          TOPICS.SUBSCRIPTION_CREATED,
          TOPICS.SUBSCRIPTION_CANCELED
       ],
@@ -129,6 +131,11 @@ export class EmailEventsConsumer implements OnModuleInit {
             case TOPICS.SUBSCRIPTION_EXPIRED: {
               const payload = JSON.parse(message.value.toString()) as SubscriptionExpiredPayload;
               await this.emailQueueProducer.enqueueSubscriptionExpiredEmail(payload, eventId);
+              break;
+            }
+            case TOPICS.SUBSCRIPTION_EXPIRING_SOON: {
+              const payload = JSON.parse(message.value.toString()) as SubscriptionExpiringSoonPayload;
+              await this.emailQueueProducer.enqueueSubscriptionExpiringSoonEmail(payload, eventId);
               break;
             }
             case TOPICS.SUBSCRIPTION_CREATED: {

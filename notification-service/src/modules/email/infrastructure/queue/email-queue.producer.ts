@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectQueue } from '@nestjs/bullmq';
 import { Queue } from 'bullmq';
 import { QueueName, EmailJobName } from '../../../../infrastructure/queue/queue-names.enum';
-import { BusinessActivatedPayload, BusinessCreatedPayload, BusinessSetupReminderPayload, InvitationAcceptedPayload, InvitationSentPayload, PasswordResetEmailPayload, ReservationCancelledEmailPayload, ReservationCreatedEmailPayload, ReservationRescheduledEmailPayload, SubscriptionCanceledPayload, SubscriptionCreatedPayload, SubscriptionExpiredPayload, SubscriptionLimitReachedPayload, VerificationEmailPayload, WelcomeEmailPayload } from '../../domain/types/email-job.types';
+import { BusinessActivatedPayload, BusinessCreatedPayload, BusinessSetupReminderPayload, InvitationAcceptedPayload, InvitationSentPayload, PasswordResetEmailPayload, ReservationCancelledEmailPayload, ReservationCreatedEmailPayload, ReservationRescheduledEmailPayload, SubscriptionCanceledPayload, SubscriptionCreatedPayload, SubscriptionExpiredPayload, SubscriptionExpiringSoonPayload, SubscriptionLimitReachedPayload, VerificationEmailPayload, WelcomeEmailPayload } from '../../domain/types/email-job.types';
 // jobId eshte unik per cdo email: nese i njejti event vjen dy here nga Kafka (gje qe mund
 // te ndodhe), BullMQ e shton vetem njehere, keshtu klienti s'merr dy email.
 // Per email-et qe mund te dergohen disa here per te njejtin objekt (zhvendosje, abonime)
@@ -136,6 +136,16 @@ export class EmailQueueProducer {
       removeOnComplete: 1000,
       removeOnFail: 5000,
       jobId: `subscription-expired-${payload.businessId}-${eventId}`,
+    });
+  }
+  // 1 email per fund periudhe: jobId me periodEnd, qe edhe nje event i dyfishte te mos dergoje 2 email.
+  async enqueueSubscriptionExpiringSoonEmail(payload: SubscriptionExpiringSoonPayload, eventId: string): Promise<void> {
+    await this.emailQueue.add(EmailJobName.SEND_SUBSCRIPTION_EXPIRING_SOON_EMAIL, payload, {
+      attempts: 5,
+      backoff: { type: 'exponential', delay: 2000 },
+      removeOnComplete: 1000,
+      removeOnFail: 5000,
+      jobId: `subscription-expiring-soon-${payload.businessId}-${new Date(payload.periodEnd).getTime() || eventId}`,
     });
   }
 async enqueueSubscriptionCreatedEmail(payload: SubscriptionCreatedPayload, eventId: string): Promise<void> {

@@ -81,6 +81,8 @@ model Subscription {
   paymentProvider   String? @map("payment_provider")
   externalReference String? @map("external_reference")
 expiredNotifiedAt DateTime? @map("expired_notified_at")
+  // current_period_end per te cilin u dergua email-i "plani perfundon se shpejti" (1 here per periudhe).
+  expiryReminderSentFor DateTime? @map("expiry_reminder_sent_for")
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 

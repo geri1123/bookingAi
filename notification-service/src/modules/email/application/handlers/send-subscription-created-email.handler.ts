@@ -24,7 +24,7 @@ export class SendSubscriptionCreatedEmailHandler {
       businessName: payload.businessName ?? "biznesi juaj",
       planName: payload.planName,
       messageLimit: payload.messageLimit,
-      dashboardUrl: `${this.config.clientBaseUrl}/dashboard/billing`,
+      dashboardUrl: `${this.config.clientBaseUrl}/dashboard/settings/billing`,
     });
 
     await this.emailSender.send({
